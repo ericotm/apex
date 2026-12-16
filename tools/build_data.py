@@ -186,7 +186,7 @@ with open(os.path.join(out, 'f1.json'), 'w', encoding='utf-8') as f:
     json.dump(data, f, separators=(',', ':'), ensure_ascii=False)
 
 maps = {}
-for fn in os.listdir(mapdir):
+for fn in sorted(os.listdir(mapdir)):
     if fn.endswith('.svg'):
         svg = open(os.path.join(mapdir, fn), encoding='utf-8').read()
         ds_ = re.findall(r'\sd="([^"]+)"', svg)
