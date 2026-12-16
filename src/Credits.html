@@ -1,0 +1,49 @@
+<template>
+<sc-if value="{{loading}}"><div class="card skel">Loading photo credits…</div></sc-if>
+<sc-if value="{{hasErr}}"><div class="card skel">Could not load the credits: {{err}}</div></sc-if>
+<sc-if value="{{ready}}">
+<section>
+<div class="eyebrow">{{count}} drivers · Wikimedia Commons</div>
+<h1 class="h big" style="font-size: 76px; margin-top: 8px">Photo credits</h1>
+<p style="margin: 14px 0 0; color: #c4c4cc; font-size: 17px; max-width: 820px">Every photo was cropped, and its background removed or faded. Where the licence is a share-alike one, our edited version is available under the same licence. Photos may show a driver years after they raced.</p>
+</section>
+<section class="card" style="overflow: hidden">
+<div style="overflow-x: auto">
+<table class="t c-cr" style="width: 100%; min-width: 900px">
+<thead><tr><th scope="col" style="width: 28%">Driver</th><th scope="col" style="width: 38%">Photo by</th><th scope="col" style="width: 18%">Licence</th><th scope="col" style="width: 16%">Original</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="x">
+<tr>
+<td><span style="display: flex; align-items: center; gap: 12px"><!--HEAD:x.f:x.col:40--><b>{{x.name}}</b></span></td>
+<td>{{x.by}}</td>
+<td><sc-if value="{{x.hasLic}}"><a class="go" href="{{x.licUrl}}" target="_blank" rel="noopener">{{x.lic}}</a></sc-if><sc-if value="{{x.noLic}}">{{x.lic}}</sc-if></td>
+<td><a class="go" href="{{x.src}}" target="_blank" rel="noopener">Open on Commons</a></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+<p class="foot">Team logos: {{logos}}. Logos are trademarks of their owners. Race data: {{source}}. Not affiliated with Formula 1 or the FIA.</p>
+</sc-if>
+</template>
+<script>
+
+class Component extends Screen {
+  componentDidMount() {
+    Promise.all([getJson(DATA), getJson(FACES)])
+      .then(([d, F]) => this.setState({ d, F })).catch(e => this.setState({ err: String(e) }));
+  }
+  renderVals() {
+    const st = this.state || {}, d = st.d, F = st.F;
+    const base = { loading: !d && !st.err, hasErr: !!st.err, err: st.err || '', ready: !!d };
+    if (!d) return Object.assign(base, { rows: [] });
+    const rows = d.drivers.filter(x => F.ids[x.id]).sort((a, b) => plain(a.l) < plain(b.l) ? -1 : 1).map(x => {
+      const e = F.ids[x.id];
+      const lu = /^https?:/.test(e[6]) ? e[6] : '';
+      return { f: face(F, x.id), col: '#2a2a31', name: x.n, by: e[4] || 'Unknown (see original)', lic: e[5], licUrl: lu, hasLic: !!lu, noLic: !lu, src: e[7] };
+    });
+    return Object.assign(base, { rows, count: rows.length, source: d.source, logos: LOGO_CREDIT || 'none used yet' });
+  }
+}
+</script>

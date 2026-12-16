@@ -1,0 +1,340 @@
+<template>
+
+<sc-if value="{{loading}}"><div class="card skel">Loading every track since 1950…</div></sc-if>
+<sc-if value="{{hasErr}}"><div class="card skel">Could not load the data: {{err}}</div></sc-if>
+
+<sc-if value="{{ready}}">
+
+<div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: flex-end">
+<div style="position: relative; flex: 1 1 320px; max-width: 520px">
+<label for="tq" class="eyebrow" style="display: block; margin-bottom: 8px">Find a track</label>
+<input id="tq" class="sel" type="search" placeholder="Track, city or country, e.g. Interlagos, Brazil" value="{{q}}" onChange="{{onQ}}" style="width: 100%; box-sizing: border-box; font-weight: 400">
+<sc-if value="{{showHits}}">
+<div class="card" style="position: absolute; left: 0; right: 0; top: 100%; margin-top: 6px; z-index: 10; padding: 6px; background: #111114">
+<sc-for list="{{hits}}" as="h">
+<button onClick="{{h.pick}}" style="display: flex; width: 100%; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border: 0; background: transparent; text-align: left; border-radius: 8px"><span style="font-weight: 700; flex: 1">{{h.name}}</span><span class="mono" style="color: #a6a6b0; font-size: 13px">{{h.sub}}</span></button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+<div style="flex: 0 1 340px">
+<label for="ts" class="eyebrow" style="display: block; margin-bottom: 8px">Or pick from all {{count}}</label>
+<select id="ts" class="sel" value="{{sel}}" onChange="{{pickSel}}" style="width: 100%"><sc-for list="{{options}}" as="o"><option value="{{o.v}}">{{o.t}}</option></sc-for></select>
+</div>
+</div>
+
+<section class="card dots pad" style="padding: 32px 40px; display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: center; overflow: hidden">
+<div style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 18px">
+<div class="eyebrow">{{tr.cty}} · {{tr.years}}</div>
+<h1 class="h big" style="font-size: 76px">{{tr.name}}</h1>
+<div style="display: flex; gap: 32px; flex-wrap: wrap">
+<div><div class="h" style="font-size: 34px">{{tr.races}}</div><div class="eyebrow">{{tr.racesLabel}}</div></div>
+<div><div class="h" style="font-size: 34px">{{tr.len}}</div><div class="eyebrow">Lap length km</div></div>
+<div><div class="h" style="font-size: 34px">{{tr.turns}}</div><div class="eyebrow">Turns</div></div>
+<div><div class="h" style="font-size: 34px">{{tr.lays}}</div><div class="eyebrow">{{tr.laysLabel}}</div></div>
+</div>
+<div style="color: #c4c4cc; font-size: 17px">{{tr.full}} · {{tr.place}}</div>
+</div>
+<svg class="map" viewBox="0 0 500 500" style="width: 280px; height: 280px; flex: none; filter: drop-shadow(0 0 18px rgba(225,6,0,.45))" role="img" aria-label="Track map: {{tr.name}}"><path d="{{tr.map}}" fill="none" stroke="#e10600" stroke-width="26" stroke-linejoin="round"></path><path d="{{tr.map}}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"></path></svg>
+</section>
+
+<section>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 14px; gap: 12px; flex-wrap: wrap"><h2 class="h" style="font-size: 26px">Track statistics</h2><span class="eyebrow">Pick any box to see the races</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px">
+<sc-for list="{{tiles}}" as="t">
+<button class="card stat tall" onClick="{{t.pick}}" aria-expanded="{{t.on}}" disabled="{{t.off}}" style="border-color: {{t.bd}}; background: {{t.bg}}; padding: 18px 20px; min-height: 172px; display: flex; flex-direction: column; gap: 8px">
+<span style="display: flex; align-items: center; gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff5a60" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{t.icon}}"></path></svg><span class="eyebrow">{{t.k}}</span></span>
+<span class="h" style="font-size: {{t.fs}}; display: block">{{t.name}}</span>
+<span style="color: #c4c4cc; font-size: 14px; flex: 1">{{t.sub}}</span>
+<span style="display: flex; justify-content: space-between; align-items: flex-end; width: 100%"><span class="h" style="font-size: {{t.vs}}">{{t.v}}</span><!--CAR:t.car:120--></span>
+</button>
+</sc-for>
+</div>
+</section>
+
+<sc-if value="{{open}}">
+<section data-drill="1" class="card" style="overflow: hidden; border-color: rgba(225,6,0,.6)" aria-live="polite">
+<div style="padding: 20px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<div><h2 class="h" style="font-size: 26px">{{drill.title}}</h2><div style="color: #a6a6b0; font-size: 14px; margin-top: 6px">{{drill.note}}</div></div>
+<button class="btn" onClick="{{closeDrill}}">Close</button>
+</div>
+<div style="overflow: auto; max-height: 520px">
+<table class="t c-td" style="width: 100%; min-width: 860px">
+<thead><tr><th scope="col" style="width: 8%">Year</th><th scope="col" style="width: 20%">Race</th><th scope="col" style="width: 20%">Driver</th><th scope="col" style="width: 26%">Car</th><th scope="col" style="width: 14%">Engine</th><th scope="col" style="width: 12%; text-align: right">{{drill.col}}</th></tr></thead>
+<tbody>
+<sc-for list="{{drill.rows}}" as="x">
+<tr>
+<td><span class="mono" style="font-weight: 500">{{x.y}}</span></td>
+<td><a class="go" href="Race.dc.html" onClick="{{x.go}}">{{x.gp}}</a></td>
+<td><a class="go" href="Driver.dc.html" onClick="{{x.goDriver}}">{{x.name}}</a></td>
+<td><span style="display: flex; align-items: center; gap: 12px"><!--CAR:x.car:84--><span><b>{{x.team}}</b><span class="sub">{{x.chassis}}</span></span></span></td>
+<td>{{x.eng}}</td>
+<td style="text-align: right"><span class="mono">{{x.val}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+</sc-if>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 12px">
+<sc-for list="{{boards}}" as="b">
+<section class="card" style="padding: 20px 12px 12px">
+<h2 class="h" style="font-size: 20px; padding: 0 8px 8px">{{b.k}}</h2>
+<sc-for list="{{b.rows}}" as="x">
+<button onClick="{{x.pick}}" aria-label="{{x.aria}}" style="display: grid; grid-template-columns: 130px minmax(0, 1fr) 30px; gap: 12px; align-items: center; width: 100%; min-height: 44px; padding: 0 8px; border: 0; background: transparent; text-align: left; border-radius: 8px"><span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{x.name}}</span><span class="bar" style="height: 12px"><i class="stripes" style="width: {{x.w}}; background-color: {{x.col}}"></i></span><span class="mono r" style="font-weight: 500">{{x.v}}</span></button>
+</sc-for>
+</section>
+</sc-for>
+</div>
+
+<section class="card pad" style="padding: 24px 28px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px">
+<div><h2 class="h" style="font-size: 26px">Lap time evolution</h2><div class="eyebrow" style="margin-top: 6px">Lower is faster · point at or tap a year for the times</div></div>
+<div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: center; font-size: 14px; font-weight: 700"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 4px; border-radius: 2px; background: #fff"></span>Pole position</span><span style="display: flex; align-items: center; gap: 8px"><span style="width: 22px; height: 4px; border-radius: 2px; background: #ff4b45"></span>Race fastest lap</span><sc-if value="{{showLay}}"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 0; height: 16px; border-left: 2px dashed #8f8f99"></span>Track layout changed</span></sc-if><sc-if value="{{multiLay}}"><button class="btn" onClick="{{zoom}}">{{zoomLabel}}</button></sc-if></div>
+</div>
+<div style="display: grid; grid-template-columns: 64px minmax(0, 1fr); margin-top: 20px">
+<div style="position: relative"><sc-for list="{{ticks}}" as="k"><span class="mono" style="position: absolute; right: 12px; top: {{k.top}}; transform: translateY(-50%); font-size: 12px; color: #a6a6b0">{{k.t}}</span></sc-for></div>
+<div style="position: relative">
+<svg class="chart" viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Pole and race fastest lap times by year at {{tr.name}}">
+<path d="{{grid}}" stroke="rgba(255,255,255,.1)" stroke-width="1" fill="none"></path>
+<path d="{{laysPath}}" stroke="#8f8f99" stroke-width="1.5" stroke-dasharray="5 5" fill="none"></path>
+<path d="{{flLine}}" stroke="#ff4b45" stroke-width="2.5" fill="none" stroke-linejoin="round"></path><path d="{{flDots}}" stroke="#ff4b45" stroke-width="8" stroke-linecap="round" fill="none"></path>
+<path d="{{poLine}}" stroke="#fff" stroke-width="2.5" fill="none" stroke-linejoin="round"></path><path d="{{poDots}}" stroke="#fff" stroke-width="8" stroke-linecap="round" fill="none"></path>
+</svg>
+<div style="position: absolute; inset: 0; display: flex"><sc-for list="{{cols}}" as="c"><span title="{{c.tip}}" onMouseEnter="{{c.hover}}" style="flex: 1 1 0; background: {{c.bg}}"></span></sc-for></div>
+</div>
+<span></span>
+<div class="years" style="position: relative; height: 22px; margin-top: 6px"><sc-for list="{{xl}}" as="k"><span class="mono" style="position: absolute; left: {{k.left}}; transform: translateX(-50%); font-size: 12px; color: #a6a6b0">{{k.t}}</span></sc-for></div>
+</div>
+<div style="margin-top: 10px; min-height: 24px; font-size: 15px; color: #c4c4cc">{{hoverText}}</div>
+</section>
+
+<section class="card" style="overflow: hidden">
+<div style="padding: 22px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
+<div><h2 class="h" style="font-size: 26px">Year by year</h2><div class="eyebrow" style="margin-top: 6px">Winner, pole and race fastest lap</div></div>
+<button class="btn" onClick="{{flip}}">{{flipLabel}}</button>
+</div>
+<div style="overflow-x: auto">
+<table class="t c-tl" style="width: 100%; min-width: 1120px">
+<thead><tr><th scope="col" style="width: 10%">Year</th><th scope="col" style="width: 27%">Winner</th><th scope="col" style="width: 13%">Winning engine</th><th scope="col" style="width: 17%">Pole position</th><th scope="col" style="width: 8%; text-align: right">Time</th><th scope="col" style="width: 17%">Fastest lap</th><th scope="col" style="width: 8%; text-align: right">Time</th></tr></thead>
+<tbody>
+<sc-for list="{{list}}" as="x">
+<tr>
+<td><a class="go mono" href="Race.dc.html" onClick="{{x.go}}">{{x.y}}</a><span class="sub">{{x.gp}}</span><span class="sub" style="color: #ffb3b5">{{x.lay}}</span></td>
+<td><span style="display: flex; align-items: center; gap: 14px"><!--CAR:x.win.car:96--><span style="min-width: 0"><a class="go" href="Driver.dc.html" onClick="{{x.win.go}}">{{x.win.name}}</a><span class="sub">{{x.win.sub}}</span></span></span></td>
+<td><b>{{x.win.eng}}</b><span class="sub">{{x.win.detail}}</span></td>
+<td><a class="go" href="Driver.dc.html" onClick="{{x.pole.go}}">{{x.pole.name}}</a><span class="sub">{{x.pole.sub}}</span><span class="sub">{{x.pole.eng}}</span></td>
+<td style="text-align: right"><span class="mono">{{x.pt}}</span></td>
+<td><a class="go" href="Driver.dc.html" onClick="{{x.fl.go}}">{{x.fl.name}}</a><span class="sub">{{x.fl.sub}}</span><span class="sub">{{x.fl.eng}}</span></td>
+<td style="text-align: right"><span class="mono">{{x.ft}}</span></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; padding: 14px 20px; color: #a6a6b0; font-size: 13px">Cars are listed by season, so "72D / 72E" means the team raced both that year. Car drawings show the team's main colours of the time, simplified. Wet sessions give slower times.</p>
+</section>
+
+<p class="foot">Data: {{source}}. Track maps from F1DB. Car drawings and colours are our own. Not affiliated with Formula 1 or the FIA.</p>
+</sc-if>
+</template>
+<script>
+//CARLIB
+const ICONS = {
+  w: 'M7 4h10v5a5 5 0 0 1-10 0z M7 5H3v2a4 4 0 0 0 4 4 M17 5h4v2a4 4 0 0 1-4 4 M12 14v4 M8 21h8 M9 18h6',
+  pp: 'M5 21V4 M5 4h14l-3 4 3 4H5',
+  fl: 'M12 8a7 7 0 1 0 .01 0z M12 11v4 M9 2h6 M12 2v5',
+  p: 'M3 21v-6h6v6 M9 21V9h6v12 M15 21v-8h6v8 M2 21h20',
+  team: 'M3 16v-3l4-1 3-4h5l3 4 3 1v3z M7 16a2 2 0 1 0 .01 0z M17 16a2 2 0 1 0 .01 0z',
+  eng: 'M4 10v8h3l2 2h8v-3h3v-6h-3V8H9l-2 2z M9 8V5 M14 8V5 M8 5h8',
+  rec: 'M13 2L4 14h7l-1 8 9-12h-7z',
+};
+function lapText(ms) { const s = ms / 1000, m = Math.floor(s / 60), r = Math.round(s - m * 60); return r === 60 ? (m + 1) + ':00' : m + ':' + String(r).padStart(2, '0'); }
+
+class Component extends Screen {
+  componentDidMount() {
+    Promise.all([getJson(DATA), getJson(MAPS)])
+      .then(([d, m]) => {
+        const want = takeOver('track');
+        this.setState({ d, m, sel: want && d.circuits[want] ? want : 'interlagos' });
+      })
+      .catch(e => this.setState({ err: String(e) }));
+  }
+  renderVals() {
+    const st = this.state || {};
+    const d = st.d, m = st.m || {};
+    const base = { loading: !d && !st.err, hasErr: !!st.err, err: st.err || '', ready: !!d, q: st.q || '', onQ: (e) => this.setState({ q: e.target.value }) };
+    if (!d) return Object.assign(base, { hits: [], options: [], tr: {}, tiles: [], open: false, drill: { rows: [] }, boards: [], ticks: [], cols: [], xl: [], list: [] });
+    const D = d.drivers, T = d.teams, C = d.circuits;
+    const choose = (id) => this.setState({ sel: id, q: '', open: null, hover: null, zoom: false });
+
+    // --- track picker ---
+    const byTrack = {};
+    d.races.forEach((r, i) => { if (r.res.length) (byTrack[r.c] = byTrack[r.c] || []).push(i); });
+    const ids = Object.keys(byTrack).sort((a, b) => plain(C[a].nick).localeCompare(plain(C[b].nick)));
+    const many = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+    const options = ids.map(id => ({ v: id, t: C[id].nick + ' · ' + C[id].cty[1] + ' (' + byTrack[id].length + ')' }));
+    const ql = plain(st.q).trim();
+    const hits = ql.length < 2 ? [] : ids.filter(id => plain([C[id].nick, C[id].n, C[id].full, C[id].place, C[id].cty[1], id].join(' ')).includes(ql))
+      .sort((a, b) => byTrack[b].length - byTrack[a].length).slice(0, 8)
+      .map(id => ({ name: C[id].nick, sub: C[id].cty[1] + ' · ' + many(byTrack[id].length, 'race'), pick: () => choose(id) }));
+
+    // --- races at this track, oldest first ---
+    const sel = byTrack[st.sel] ? st.sel : 'interlagos', c = C[sel];
+    const R = byTrack[sel].map(i => ({ i, r: d.races[i] }));
+    const lastR = R[R.length - 1].r, y0 = R[0].r.y, y1 = lastR.y;
+    // surname alone, or with an initial when two drivers who raced here share it
+    const same = {};
+    R.forEach(o => o.r.res.forEach(w => { const l = D[w[0]].l; (same[l] = same[l] || new Set()).add(w[0]); }));
+    const sur = (i) => (same[D[i].l].size > 1 ? D[i].f[0] + '. ' : '') + D[i].l;
+    const person = (o, w) => {
+      const k = d.cars[w[8]] || ['', '–', ''];
+      return { o, w, id: w[0], name: D[w[0]].n, team: T[w[1]].n, chassis: k[0], eng: k[1], detail: k[2], sub: T[w[1]].n + (k[0] ? ' ' + k[0] : ''), car: carArt(d, w[1], o.r.y), go: () => handOff('driver', D[w[0]].id) };
+    };
+    // everyone who counts for a stat in one race (shared wins and tied laps give more than one)
+    const uniq = (rows) => rows.filter((w, i) => rows.findIndex(z => z[0] === w[0]) === i);
+    const GET = {
+      w: (o) => uniq(o.r.res.filter(w => w[2] === '1')),
+      p: (o) => uniq(o.r.res.filter(w => w[2] === '1' || w[2] === '2' || w[2] === '3')),
+      pp: (o) => uniq(o.r.res.filter(w => w[0] === o.r.pole)),
+      fl: (o) => uniq(o.r.res.filter(w => w[7] === 1)),
+    };
+    const VAL = { w: (o, w) => w[5] || '–', p: (o, w) => 'P' + w[2], pp: (o) => o.r.qtime || '–', fl: (o) => o.r.fl ? o.r.fl[1] : '–' };
+    const tally = (kind, keyOf) => {
+      const map = new Map();
+      R.forEach(o => {
+        const seen = new Set();
+        GET[kind](o).forEach(w => {
+          const key = keyOf(o, w);
+          if (seen.has(key)) return;
+          seen.add(key);
+          if (!map.has(key)) map.set(key, []);
+          map.get(key).push([o, w]);
+        });
+      });
+      return Array.from(map, ([key, rows]) => ({ key, rows, n: rows.length })).sort((a, b) => b.n - a.n || b.rows[b.n - 1][0].i - a.rows[a.n - 1][0].i);
+    };
+    const byDrv = (o, w) => w[0], byTeam = (o, w) => w[1], byEng = (o, w) => (d.cars[w[8]] || ['', 'Unknown'])[1];
+    const G = { w: tally('w', byDrv), pp: tally('pp', byDrv), fl: tally('fl', byDrv), p: tally('p', byDrv), team: tally('w', byTeam), eng: tally('w', byEng) };
+    const KIND = { w: 'w', pp: 'pp', fl: 'fl', p: 'p', team: 'w', eng: 'w' };
+    const WORD = { w: 'win', pp: 'pole', fl: 'fastest lap', p: 'podium', team: 'win', eng: 'win' };
+    const COL = { w: 'Race time', pp: 'Pole time', fl: 'Lap time', p: 'Finish' };
+    const nameOf = (g, key) => g === 'team' ? T[key].n : g === 'eng' ? key : D[key].n;
+    const shortOf = (g, key) => g === 'team' ? T[key].n : g === 'eng' ? key : sur(key);
+    const open = st.open || null;
+    const isOpen = (g, key) => !!open && open.g === g && open.key === key;
+    const toggle = (g, key) => () => this.setState({ open: isOpen(g, key) ? null : { g, key } });
+    const look = (on) => ({ on, bd: on ? '#e10600' : 'rgba(255,255,255,.08)', bg: on ? 'rgba(225,6,0,.16)' : '#0a0a0c' });
+    const yearsOf = (rows) => { const ys = Array.from(new Set(rows.map(z => z[0].r.y))); return ys.length <= 5 ? ys.join(', ') : ys[0] + '–' + ys[ys.length - 1]; };
+    const tile = (g, k) => {
+      const all = G[g], top = all.filter(z => z.n === all[0].n);
+      if (!top.length) return Object.assign({ k, off: true, icon: ICONS[g], name: 'None yet', sub: '', v: '–', vs: '38px', fs: '26px', car: {}, pick: () => {} }, look(false));
+      const rows = top[0].rows, last = rows[rows.length - 1];
+      const name = top.length > 3 ? top.length + ' tied' : top.map(z => shortOf(g, z.key)).join(' & ');
+      const sub = top.length > 3 ? top.slice(0, 4).map(z => shortOf(g, z.key)).join(', ') + (top.length > 4 ? ' and ' + (top.length - 4) + ' more' : '') : top.length > 1 ? 'Tied on ' + many(top[0].n, WORD[g]) + ' each' : yearsOf(rows);
+      return Object.assign({ k, icon: ICONS[g], off: false, name, sub, v: top[0].n, vs: '38px', fs: name.length > 24 ? '20px' : name.length > 13 ? '24px' : '30px', car: carArt(d, last[1][1], last[0].r.y), pick: toggle(g, null) }, look(isOpen(g, null)));
+    };
+    // quickest laps on the layout used at the latest race
+    const onLay = R.filter(o => o.r.lay === lastR.lay);
+    const quick = (get) => onLay.filter(o => get(o)).sort((a, b) => get(a) - get(b));
+    const recF = quick(o => o.r.fl && GET.fl(o).length ? o.r.fl[3] : 0), recP = quick(o => o.r.qms);
+    const recTile = (g, k, o, kind) => {
+      const w = o && GET[kind](o)[0];
+      if (!w) return Object.assign({ k, off: true, icon: ICONS.rec, name: 'No time', sub: '', v: '–', vs: '38px', fs: '26px', car: {}, pick: () => {} }, look(false));
+      return Object.assign({ k, off: false, icon: ICONS.rec, name: sur(w[0]), sub: o.r.y + ' · ' + T[w[1]].n + ' · current layout', v: VAL[kind](o, w), vs: '26px', fs: sur(w[0]).length > 13 ? '24px' : '30px', car: carArt(d, w[1], o.r.y), pick: toggle(g, null) }, look(isOpen(g, null)));
+    };
+    const tiles = [
+      tile('w', 'Most wins'), tile('pp', 'Most poles'), tile('fl', 'Most fastest laps'), tile('p', 'Most podiums'),
+      tile('team', 'Most successful team'), tile('eng', 'Most successful engine'), recTile('recF', 'Race lap record', recF[0], 'fl'), recTile('recP', 'Fastest pole lap', recP[0], 'pp'),
+    ];
+    let drill = { rows: [] };
+    if (open) {
+      const rec = open.g === 'recF' || open.g === 'recP';
+      const kind = open.g === 'recF' ? 'fl' : open.g === 'recP' ? 'pp' : KIND[open.g];
+      let pairs, title, note;
+      if (rec) {
+        pairs = (open.g === 'recF' ? recF : recP).slice(0, 10).map(o => [o, GET[kind](o)[0]]);
+        title = open.g === 'recF' ? 'Quickest race laps' : 'Quickest pole laps';
+        note = 'Top ' + pairs.length + ' on the current layout, best lap of each race. Pick a race for its full result.';
+      } else {
+        const groups = G[open.g], who = open.key == null ? groups.filter(z => z.n === groups[0].n) : groups.filter(z => z.key === open.key);
+        pairs = who.reduce((a, z) => a.concat(z.rows.slice().reverse()), []);
+        title = who.length === 1 ? nameOf(open.g, who[0].key) + ' · ' + many(who[0].n, WORD[open.g]) : who.length + ' tied on ' + many(who[0].n, WORD[open.g]);
+        note = 'At ' + c.nick + ', newest first. Pick a race for its full result.';
+      }
+      drill = { title, note, col: COL[kind], rows: pairs.map(([o, w]) => {
+        const x = person(o, w);
+        return { y: o.r.y, gp: o.r.gpShort, go: () => handOff('race', o.i), goDriver: x.go, name: x.name, team: x.team, chassis: x.chassis, eng: x.eng, car: x.car, val: VAL[kind](o, w) };
+      }) };
+    }
+    const board = (g, k) => ({ k, rows: G[g].slice(0, 6).map(z => {
+      const lw = z.rows[z.n - 1][1];
+      return { name: shortOf(g, z.key), aria: nameOf(g, z.key) + ', ' + many(z.n, WORD[g]), v: z.n, w: z.n / G[g][0].n * 100 + '%', col: g === 'eng' ? '#e10600' : T[lw[1]].col, pick: toggle(g, z.key) };
+    }) });
+    const boards = [board('w', 'Drivers by wins'), board('team', 'Teams by wins'), board('eng', 'Engines by wins')];
+
+    // --- evolution chart ---
+    const flms = (r) => r.fl ? r.fl[3] : null;
+    const multiLay = onLay.length < R.length;
+    const Q = multiLay && st.zoom ? onLay : R;
+    const times = [];
+    Q.forEach(o => { if (o.r.qms) times.push(o.r.qms); if (flms(o.r)) times.push(flms(o.r)); });
+    const steps = [1, 2, 5, 10, 20, 30, 60, 120, 300];
+    const lo0 = Math.min(...times) / 1000, hi0 = Math.max(...times) / 1000;
+    const step = steps.find(s => (hi0 - lo0) / s <= 5) || 600;
+    const lo = Math.floor(lo0 / step) * step, hi = Math.max(lo + step, Math.ceil(hi0 / step) * step);
+    const n = Q.length;
+    const X = (i) => (i + 0.5) / n * 1000, Y = (ms) => 290 - (ms / 1000 - lo) / (hi - lo) * 280;
+    const ticks = [];
+    for (let s = lo; s <= hi; s += step) ticks.push({ t: lapText(s * 1000), top: Y(s * 1000) / 300 * 100 + '%', y: Y(s * 1000) });
+    const line = (get) => {
+      let s = '', pen = false;
+      Q.forEach((o, i) => {
+        const v = get(o.r);
+        if (i && o.r.lay !== Q[i - 1].r.lay) pen = false;
+        if (!v) { pen = false; return; }
+        s += (pen ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1) + ' ';
+        pen = true;
+      });
+      return s;
+    };
+    const dots = (get) => Q.map((o, i) => get(o.r) ? 'M' + X(i).toFixed(1) + ' ' + Y(get(o.r)).toFixed(1) + ' h0' : '').join(' ');
+    const changes = Q.map((o, i) => i && o.r.lay !== Q[i - 1].r.lay ? i : 0).filter(Boolean);
+    const tip = (o) => {
+      const p = GET.pp(o)[0], f = GET.fl(o);
+      return o.r.y + ' · Pole ' + (p ? sur(p[0]) + ' ' + (o.r.qtime || '') : '–') + ' · Fastest lap ' + (f.length ? (f.length > 2 ? f.length + ' drivers' : f.map(w => sur(w[0])).join(' & ')) + ' ' + (o.r.fl ? o.r.fl[1] : '') : 'none');
+    };
+    const cols = Q.map((o, i) => ({ tip: tip(o), bg: st.hover === i ? 'rgba(255,255,255,.08)' : 'transparent', hover: () => this.setState({ hover: i }) }));
+    const every = Math.ceil(n / 12);
+    const xl = Q.map((o, i) => ({ t: o.r.y, left: X(i) / 10 + '%', i })).filter(k => k.i % every === 0);
+
+    // --- year by year ---
+    const none = { name: '–', sub: '', eng: '', go: () => {} };
+    const rows = R.map((o, i) => {
+      const wins = GET.w(o), pole = GET.pp(o)[0], f = GET.fl(o);
+      const win = person(o, wins[0]);
+      if (wins.length > 1) win.name = wins.map(w => sur(w[0])).join(' & ');
+      const po = pole ? person(o, pole) : none;
+      let fl = f.length ? person(o, f[0]) : none;
+      if (f.length === 2) fl = Object.assign(fl, { name: f.map(w => sur(w[0])).join(' & ') });
+      if (f.length > 2) fl = Object.assign(fl, { name: f.length + ' drivers tied', sub: f.map(w => sur(w[0])).join(', '), eng: '' });
+      return { y: o.r.y, gp: o.r.gpShort, go: () => handOff('race', o.i), win, pole: po, fl, pt: o.r.qtime || '–', ft: f.length && o.r.fl ? o.r.fl[1] : '–',
+        lay: i && o.r.lay !== R[i - 1].r.lay ? 'New layout, ' + o.r.len + ' km' : '' };
+    });
+    const list = st.old ? rows : rows.slice().reverse();
+    const layCount = new Set(R.map(o => o.r.lay)).size;
+    return Object.assign(base, {
+      hits, showHits: hits.length > 0, options, count: ids.length, sel, pickSel: (e) => choose(e.target.value),
+      tr: { name: c.nick, full: c.full, place: c.place, cty: c.cty[1], years: y0 === y1 ? String(y0) : y0 + '–' + y1, races: R.length, racesLabel: R.length === 1 ? 'Race' : 'Races', len: lastR.len || c.len, turns: c.turns || '–', lays: layCount, laysLabel: layCount === 1 ? 'Layout used' : 'Layouts used', map: m[lastR.lay] || '' },
+      tiles, open: !!open, drill, closeDrill: () => this.setState({ open: null }), boards,
+      ticks, grid: ticks.map(k => 'M0 ' + k.y.toFixed(1) + ' H1000').join(' '), laysPath: changes.map(i => 'M' + (i / n * 1000).toFixed(1) + ' 0 V300').join(' '), showLay: changes.length > 0, multiLay, zoom: () => this.setState({ zoom: !st.zoom, hover: null }), zoomLabel: st.zoom ? 'Show all layouts' : 'Zoom to current layout',
+      poLine: line(r => r.qms), poDots: dots(r => r.qms), flLine: line(flms), flDots: dots(flms), cols, xl,
+      hoverText: tip(Q[st.hover] || Q[n - 1]),
+      list, flip: () => this.setState({ old: !st.old }), flipLabel: st.old ? 'Newest first' : 'Oldest first',
+      source: d.source,
+    });
+  }
+}
+</script>

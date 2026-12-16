@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>APEX · F1 stats</title>
+<meta name="description" content="Formula 1 results and statistics for every season since 1950.">
+<meta name="theme-color" content="#020202">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link crossorigin href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@1,800;1,900&amp;family=Geist+Mono:wght@400;500&amp;family=Titillium+Web:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="page">
+<header class="nav"><div class="navin">
+<a class="brand" href="#/season"><i></i>APEX</a>
+<nav class="links" id="tabs" aria-label="Main">
+<a href="#/season"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4"></path></svg>Season</a>
+<a href="#/race"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4 M5 4h14l-3 4 3 4H5"></path></svg>Race</a>
+<a href="#/tracks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18c-4-3-2-9 2-12 5-4 12-1 11 4-.6 3-4 2-5 4s1 5-2 6-4 0-6-2z"></path></svg>Tracks</a>
+<a href="#/drivers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14C3 8 8 4 13 4c5 0 8 4 8 8v3h-7l-2 4H5c-1.500-1-2-3-2-5z M13 10h8"></path></svg>Drivers</a>
+<a href="#/records"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z M7 5H3v2a4 4 0 0 0 4 4 M17 5h4v2a4 4 0 0 1-4 4 M12 14v4 M8 21h8 M9 18h6"></path></svg>Records</a>
+<a href="#/compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h15 M14 4l4 4-4 4 M21 16H6 M10 12l-4 4 4 4"></path></svg>Compare</a>
+</nav>
+<span class="tag" id="tag">1950 – today</span>
+</div></header>
+<main class="wrap" id="view"></main>
+</div>
+<noscript><p style="padding: 24px">APEX needs JavaScript.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>

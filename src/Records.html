@@ -1,0 +1,143 @@
+<template>
+
+<sc-if value="{{loading}}"><div class="card skel">Loading every race since 1950…</div></sc-if>
+<sc-if value="{{hasErr}}"><div class="card skel">Could not load the data: {{err}}</div></sc-if>
+
+<sc-if value="{{ready}}">
+
+<section style="display: flex; flex-direction: column; gap: 18px">
+<div>
+<div class="eyebrow">All-time records · {{eraLabel}}</div>
+<h1 class="h big" style="font-size: 76px; margin-top: 8px">Most {{metricLabel}}</h1>
+</div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+<sc-for list="{{whoOpts}}" as="o"><button class="btn" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background: {{o.bg}}; border-color: {{o.bd}}">{{o.t}}</button></sc-for>
+<span style="width: 1px; height: 28px; background: rgba(255,255,255,.15); margin: 0 6px"></span>
+<label for="era" class="sr">Era</label>
+<select id="era" class="sel" value="{{era}}" onChange="{{pickEra}}"><sc-for list="{{eras}}" as="e"><option value="{{e.v}}">{{e.t}}</option></sc-for></select>
+</div>
+<div class="chips" style="display: flex; gap: 8px; flex-wrap: wrap">
+<sc-for list="{{metrics}}" as="o"><button class="btn" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="background: {{o.bg}}; border-color: {{o.bd}}; box-shadow: {{o.sh}}">{{o.t}}</button></sc-for>
+</div>
+</section>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: end">
+<sc-for list="{{top3}}" as="t">
+<div class="card stripes rec" style="padding: 24px; min-height: {{t.h}}; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; background-color: {{t.col}}; border: 0; color: #0a0a0a; position: relative; overflow: hidden">
+<!--FACEIF:t.f:position: absolute; right: 0; bottom: 0; height: 184px-->
+<div style="position: absolute; right: 12px; top: -18px; font-family: 'Exo 2', sans-serif; font-weight: 900; font-style: italic; font-size: 150px; line-height: 1; color: rgba(0,0,0,.16)" aria-hidden="true">{{t.rank}}</div>
+<div style="position: relative"><div class="h" style="font-size: 16px">{{t.first}}</div><div class="h" style="font-size: 40px">{{t.last}}</div><div style="font-weight: 700; margin-top: 6px">{{t.sub}}</div></div>
+<div style="position: relative"><div class="h num" style="font-size: 72px">{{t.v}}</div><div class="eyebrow" style="color: #111; font-weight: 500">{{metricLabel}} · {{t.rate}}</div></div>
+</div>
+</sc-for>
+</section>
+
+<section class="card" style="padding: 10px 0 6px; overflow: hidden">
+<div style="overflow-x: auto">
+<div class="table" style="min-width: 640px">
+<div class="row thead g-re"><span>Rank</span><span>{{whoLabel}}</span><span class="wide">{{metricLabel}}</span><span class="r">Total</span><span class="r wide">{{rateLabel}}</span></div>
+<sc-for list="{{list}}" as="x">
+<div class="row g-re">
+<span class="h" style="font-size: 20px">{{x.rank}}</span>
+<span style="display: flex; align-items: center; gap: 12px; min-width: 0"><!--HEADIF:x.f:x.col:40--><span style="min-width: 0"><span style="font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{x.name}}</span><span style="color: #a6a6b0; font-size: 13px">{{x.sub}}</span><span class="narrow">{{x.rate}}</span></span></span>
+<span class="bar wide" style="height: 12px"><i class="stripes" style="width: {{x.w}}; background-color: {{x.col}}"></i></span>
+<span class="mono r" style="font-weight: 500; font-size: 17px">{{x.v}}</span>
+<span class="mono r wide" style="color: #c4c4cc; white-space: nowrap">{{x.rate}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</section>
+<p class="foot">{{note}} Data: {{source}}. Driver photos from Wikimedia Commons: <a class="go" href="Credits.dc.html">photo credits</a>. Not affiliated with Formula 1 or the FIA.</p>
+</sc-if>
+</template>
+<script>
+const METRICS = [['w', 'Wins'], ['pp', 'Poles'], ['p', 'Podiums'], ['t', 'Titles'], ['fl', 'Fastest laps'], ['st', 'Starts'], ['pts', 'Points']];
+function fpts(x) { return String(Math.round(x * 10) / 10); }
+
+class Component extends Screen {
+  componentDidMount() {
+    Promise.all([getJson(DATA), loadFaces()]).then(([d, F]) => this.setState({ d, F })).catch(e => this.setState({ err: String(e) }));
+  }
+  compute(d, who, era) {
+    const key = who + '|' + era;
+    this.cache = this.cache || {};
+    if (this.cache[key]) return this.cache[key];
+    const lo = era === 'all' ? 0 : +era, hi = era === 'all' ? 9999 : +era + 9;
+    const agg = {};
+    const get = (k) => agg[k] = agg[k] || { w: 0, pp: 0, p: 0, t: 0, fl: 0, st: 0, pts: 0, team: {}, y0: 9999, y1: 0 };
+    let nRaces = 0;
+    d.races.forEach(r => {
+      if (r.y < lo || r.y > hi || !r.res.length) return;
+      nRaces++;
+      const seen = {};
+      r.res.forEach(x => {
+        const k = who === 'd' ? x[0] : x[1];
+        const a = get(k);
+        if (!seen[k]) { a.st++; seen[k] = 1; }
+        if (x[2] === '1' && !a['_w' + r.y + r.r]) { a.w++; a['_w' + r.y + r.r] = 1; }
+        if ((x[2] === '1' || x[2] === '2' || x[2] === '3') && !(who === 't' && a['_p' + r.y + r.r])) { a.p++; if (who === 't') a['_p' + r.y + r.r] = 1; }
+        if (x[7]) a.fl++;
+        a.pts += x[6] || 0;
+        a.team[x[1]] = (a.team[x[1]] || 0) + 1;
+        if (r.y < a.y0) a.y0 = r.y; if (r.y > a.y1) a.y1 = r.y;
+      });
+      if (r.pole != null) {
+        const pr = r.res.find(x => x[0] === r.pole);
+        if (pr) get(who === 'd' ? pr[0] : pr[1]).pp++;
+      }
+    });
+    Object.keys(d.seasons).forEach(y => {
+      if (+y < lo || +y > hi) return;
+      const s = d.seasons[y];
+      (who === 'd' ? s.ds : s.cs).forEach(x => { if (x[3] === 1) get(x[0]).t++; });
+    });
+    return this.cache[key] = { agg, nRaces };
+  }
+  renderVals() {
+    const st = this.state || {};
+    const d = st.d;
+    const who = st.who || 'd', era = st.era || 'all', metric = st.metric || 'w';
+    const mLabel = METRICS.find(z => z[0] === metric)[1];
+    const base = { loading: !d && !st.err, hasErr: !!st.err, err: st.err || '', ready: !!d, metricLabel: mLabel.toLowerCase() };
+    if (!d) return Object.assign(base, { whoOpts: [], eras: [], metrics: [], top3: [], list: [] });
+    const D = d.drivers, T = d.teams;
+    const { agg, nRaces } = this.compute(d, who, era);
+    const on = (b) => ({ on: b ? 'true' : 'false', bg: b ? '#e10600' : 'transparent', bd: b ? '#e10600' : 'rgba(255,255,255,.2)', sh: b ? '0 0 22px rgba(225,6,0,.45)' : 'none' });
+    const whoOpts = [['d', 'Drivers'], ['t', 'Teams']].map(([v, t]) => Object.assign({ t, pick: () => this.setState({ who: v }) }, on(v === who)));
+    const metrics = METRICS.map(([v, t]) => Object.assign({ t, pick: () => this.setState({ metric: v }) }, on(v === metric)));
+    const newest = Math.max(...d.races.filter(r => r.res.length).map(r => r.y));
+    const decades = [];
+    for (let y = Math.floor(newest / 10) * 10; y >= 1950; y -= 10) decades.push(y);
+    const eras = [{ v: 'all', t: 'All time' }].concat(decades.map(y => ({ v: String(y), t: y + 's' })));
+    const ids = Object.keys(agg).map(Number).filter(k => agg[k][metric] > 0).sort((a, b) => agg[b][metric] - agg[a][metric] || agg[b].w - agg[a].w);
+    const max = ids.length ? agg[ids[0]][metric] : 1;
+    const rateOf = (a) => metric === 'st' ? Math.round(a.st / Math.max(1, nRaces) * 100) + '% of races' : metric === 't' ? a.t + ' of ' + (a.y1 - a.y0 + 1) + ' seasons' : metric === 'pts' ? fpts(a.pts / Math.max(1, a.st)) + ' per start' : Math.round(a[metric] / Math.max(1, a.st) * 1000) / 10 + '% of starts';
+    let rank = 0, prev = null;
+    const list = ids.slice(0, 25).map((k, i) => {
+      const a = agg[k];
+      const v = a[metric];
+      if (v !== prev) { rank = i + 1; prev = v; }
+      const mainTeam = +Object.keys(a.team).sort((x, y) => a.team[y] - a.team[x])[0];
+      const col = who === 'd' ? T[mainTeam].col : T[k].col;
+      const name = who === 'd' ? D[k].n : T[k].n;
+      const span = a.y0 === a.y1 ? String(a.y0) : a.y0 + '–' + a.y1;
+      return {
+        f: who === 'd' ? face(st.F, D[k].id) : null, team: who !== 'd', rank, name, first: who === 'd' ? D[k].f : (T[k].nat[1] || ''), last: who === 'd' ? D[k].l : T[k].n,
+        sub: (who === 'd' ? T[mainTeam].n + ' · ' : '') + span, col,
+        v: metric === 'pts' ? fpts(v) : v, w: Math.max(1.5, v / max * 100) + '%', rate: rateOf(a),
+      };
+    });
+    const top3 = list.slice(0, 3).map((x, i) => Object.assign({}, x, { h: ['300px', '260px', '230px'][i] }));
+    return Object.assign(base, {
+      whoOpts, metrics, eras, era, top3, list: list.slice(3),
+      eraLabel: era === 'all' ? 'all time, 1950–' + newest : 'the ' + era + 's',
+      whoLabel: who === 'd' ? 'Driver' : 'Team',
+      rateLabel: metric === 'st' ? 'Share' : metric === 't' ? 'Seasons' : 'Rate',
+      note: metric === 'pts' ? 'Points are not comparable across eras: a win was worth 8 points in 1950 and 25 today, and sprint points are not counted here.' : metric === 't' && who === 't' ? 'The constructors’ title started in 1958.' : 'Counted from every world championship race result in the chosen era.',
+      source: d.source,
+      pickEra: (e) => this.setState({ era: e.target.value }),
+    });
+  }
+}
+</script>

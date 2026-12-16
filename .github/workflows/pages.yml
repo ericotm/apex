@@ -1,0 +1,60 @@
+# Publishes APEX to GitHub Pages with the newest race data.
+# Runs on every push, every 6 hours, and on demand (Actions tab › "Update race data and publish" › Run workflow).
+# F1DB brings out a new release soon after each race. Drafts for the next season are marked as pre-releases and skipped.
+name: Update race data and publish
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Download the latest F1DB release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh release view --repo f1db/f1db --json tagName --jq .tagName)
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Unexpected version: $tag"; exit 1; }
+          work="$RUNNER_TEMP/apex"
+          mkdir -p "$work/f1db-$tag" "$work/repo" "$work/out"
+          gh release download "$tag" --repo f1db/f1db --pattern f1db-json-single.zip --dir "$work"
+          unzip -q "$work/f1db-json-single.zip" -d "$work/f1db-$tag"
+          curl -fsSL --retry 3 --retry-delay 5 "https://codeload.github.com/f1db/f1db/tar.gz/refs/tags/$tag" \
+            | tar -xz -C "$work/repo" --strip-components=1 --wildcards '*/src/assets/circuits/white/*'
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          echo "WORK=$work" >> "$GITHUB_ENV"
+
+      # Stops here, leaving the current site up, if the totals don't match F1DB's own or races have gone missing.
+      - name: Build the data and the app
+        run: |
+          set -euo pipefail
+          python3 -I tools/build_data.py "$WORK/f1db-$TAG/f1db.json" "$WORK/repo/src/assets/circuits/white" "$WORK/out"
+          python3 -I tools/check_data.py "$WORK/out"
+          python3 -I tools/build_app.py "$WORK/out"
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v5

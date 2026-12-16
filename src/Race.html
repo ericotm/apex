@@ -1,0 +1,180 @@
+<template>
+
+<sc-if value="{{loading}}"><div class="card skel">Loading race results…</div></sc-if>
+<sc-if value="{{hasErr}}"><div class="card skel">Could not load the data: {{err}}</div></sc-if>
+
+<sc-if value="{{ready}}">
+
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+<button class="btn icon" onClick="{{prev}}" aria-label="Previous race"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg></button>
+<label for="ry" class="sr">Season</label>
+<select id="ry" class="sel" value="{{year}}" onChange="{{pickYear}}"><sc-for list="{{years}}" as="y"><option value="{{y}}">{{y}}</option></sc-for></select>
+<label for="rr" class="sr">Race</label>
+<select id="rr" class="sel grow" value="{{idx}}" onChange="{{pickRace}}" style="min-width: 260px"><sc-for list="{{raceOpts}}" as="o"><option value="{{o.v}}">{{o.t}}</option></sc-for></select>
+<button class="btn icon" onClick="{{next}}" aria-label="Next race"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3l5 5-5 5"></path></svg></button>
+</div>
+
+<section class="card dots pad" style="padding: 36px 40px; display: flex; flex-wrap: wrap; gap: 32px; justify-content: space-between; align-items: center; overflow: hidden">
+<div style="flex: 1 1 480px; display: flex; flex-direction: column; gap: 18px">
+<div class="eyebrow">{{race.y}} · Round {{race.r}} · {{race.date}} · {{race.cty}}</div>
+<h1 class="h big" style="font-size: 76px">{{race.name}}</h1>
+<div style="display: flex; gap: 32px; flex-wrap: wrap">
+<div><div class="h" style="font-size: 34px">{{race.laps}}</div><div class="eyebrow">Laps</div></div>
+<div><div class="h" style="font-size: 34px">{{race.km}}</div><div class="eyebrow">Km</div></div>
+<div><div class="h" style="font-size: 34px">{{race.len}}</div><div class="eyebrow">Lap length km</div></div>
+<div><div class="h" style="font-size: 34px">{{race.turns}}</div><div class="eyebrow">Turns</div></div>
+</div>
+<div style="color: #c4c4cc; font-size: 17px">{{race.circuit}} · {{race.place}} · {{race.held}}</div>
+<div><a class="btn" href="Tracks.dc.html" onClick="{{race.track}}">Track history</a></div>
+</div>
+<svg class="map" viewBox="0 0 500 500" style="width: 340px; height: 340px; flex: none; filter: drop-shadow(0 0 18px rgba(225,6,0,.45))" role="img" aria-label="Circuit map: {{race.circuit}}"><path d="{{race.map}}" fill="none" stroke="#e10600" stroke-width="26" stroke-linejoin="round"></path><path d="{{race.map}}" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"></path></svg>
+</section>
+
+<sc-if value="{{noRes}}"><div class="card skel" style="height: 160px">Not run yet. Results appear here after the race.</div></sc-if>
+
+<sc-if value="{{hasRes}}">
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px">
+<sc-for list="{{podium}}" as="p">
+<div class="card stripes podcard" style="padding: 22px 24px; min-height: 200px; display: flex; gap: 18px; align-items: flex-start; background-color: {{p.col}}; border: 0; overflow: hidden; position: relative">
+<!--FACE:p.f:position: absolute; right: 0; bottom: 0; height: 188px-->
+<span class="h" style="font-size: 84px; color: rgba(0,0,0,.78); line-height: .8; position: relative">{{p.pos}}</span>
+<span style="color: #0a0a0a; min-width: 0; position: relative"><span class="h" style="font-size: 15px; display: block">{{p.first}}</span><span class="h" style="font-size: 28px; display: block">{{p.last}}</span><span style="font-weight: 700; display: block; margin-top: 8px">{{p.team}}</span><span class="mono" style="display: block; font-size: 14px">{{p.gap}}</span></span>
+</div>
+</sc-for>
+</section>
+
+<section class="two" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px">
+<sc-for list="{{facts}}" as="f">
+<div class="card" style="padding: 18px 20px; display: flex; flex-direction: column; gap: 6px">
+<div class="eyebrow">{{f.k}}</div>
+<div style="display: flex; align-items: center; gap: 10px"><span style="width: 4px; height: 26px; border-radius: 2px; background: {{f.col}}"></span><span class="h" style="font-size: 26px">{{f.v}}</span></div>
+<div class="mono" style="color: #c4c4cc; font-size: 14px">{{f.sub}}</div>
+</div>
+</sc-for>
+</section>
+
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section class="card" style="flex: 999 1 640px; min-width: 0; overflow: hidden">
+<div style="padding: 22px 16px 14px"><h2 class="h" style="font-size: 26px">Classification</h2></div>
+<div style="overflow-x: auto">
+<div class="table" style="min-width: 680px">
+<div class="row thead g-rc"><span>Pos</span><span>Driver</span><span class="r wide">Grid</span><span class="r wide">+/–</span><span class="r wide">Laps</span><span class="r">Time / gap</span><span class="r wide">Pits</span><span class="r">Pts</span></div>
+<sc-for list="{{rows}}" as="x">
+<div class="row g-rc" style="opacity: {{x.op}}">
+<span class="h" style="font-size: 20px">{{x.pos}}</span>
+<span style="display: flex; align-items: center; gap: 12px; min-width: 0"><!--HEAD:x.f:x.col:40--><span style="min-width: 0"><span style="font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{x.name}}<span style="color: #c084fc; margin-left: 8px; font-size: 12px">{{x.fl}}</span></span><span style="color: #a6a6b0; font-size: 13px">{{x.team}}</span><span class="narrow">{{x.more}}</span></span></span>
+<span class="mono r wide">{{x.grid}}</span>
+<span class="mono r wide" style="color: {{x.dc}}">{{x.delta}}</span>
+<span class="mono r wide">{{x.laps}}</span>
+<span class="mono r gap">{{x.gap}}</span>
+<span class="mono r wide">{{x.pits}}</span>
+<span class="mono r" style="font-weight: 500">{{x.pts}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+<p style="margin: 0; padding: 14px 16px; color: #a6a6b0; font-size: 13px">FL = fastest lap. Pit stop counts exist from 2011. Greyed rows did not finish.</p>
+</section>
+
+<section class="card" style="flex: 1 1 340px; min-width: 0; padding: 22px 20px">
+<h2 class="h" style="font-size: 26px">Grid to flag</h2>
+<div class="eyebrow" style="margin-top: 6px">Places gained or lost · classified finishers</div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 18px">
+<sc-for list="{{moves}}" as="mv">
+<div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 36px; align-items: center; gap: 6px; min-height: 24px">
+<span class="mono" style="font-size: 13px; font-weight: 500">{{mv.ab}}</span>
+<span style="display: flex; justify-content: flex-end"><span style="height: 12px; border-radius: 3px 0 0 3px; background: #ff5a60; width: {{mv.lw}}"></span></span>
+<span style="display: flex; justify-content: flex-start; border-left: 1px solid rgba(255,255,255,.25)"><span style="height: 12px; border-radius: 0 3px 3px 0; background: #3ddc97; width: {{mv.gw}}"></span></span>
+<span class="mono r" style="font-size: 13px">{{mv.v}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+</div>
+</sc-if>
+
+<p class="foot">Data: {{source}}. Circuit maps from F1DB. Team colours are our own picks. Driver photos from Wikimedia Commons: <a class="go" href="Credits.dc.html">photo credits</a>. Not affiliated with Formula 1 or the FIA.</p>
+</sc-if>
+</template>
+<script>
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function fdate(s) { const p = s.split('-'); return (+p[2]) + ' ' + MON[+p[1] - 1]; }
+function fpts(x) { return x == null ? '0' : String(Math.round(x * 10) / 10); }
+
+class Component extends Screen {
+  componentDidMount() {
+    Promise.all([getJson(DATA), getJson(MAPS), loadFaces()])
+      .then(([d, m, F]) => {
+        const go = takeOver('race');
+        this.setState(go != null && d.races[+go] ? { d, m, F, idx: +go } : { d, m, F });
+      })
+      .catch(e => this.setState({ err: String(e) }));
+  }
+  renderVals() {
+    const st = this.state || {};
+    const d = st.d, m = st.m || {};
+    const base = { loading: !d && !st.err, hasErr: !!st.err, err: st.err || '', ready: !!d };
+    if (!d) return Object.assign(base, { years: [], raceOpts: [], race: {}, podium: [], facts: [], rows: [], moves: [] });
+    const D = d.drivers, T = d.teams, F = st.F;
+    const ab = (i) => D[i].ab || D[i].l.slice(0, 3).toUpperCase();
+    // default: latest race with results
+    let latest = d.races.length - 1;
+    while (latest > 0 && !d.races[latest].res.length) latest--;
+    const idx = st.idx == null ? latest : st.idx;
+    const r = d.races[idx];
+    const years = Object.keys(d.seasons).map(Number).sort((a, b) => b - a);
+    const S = d.seasons[r.y];
+    const raceOpts = S.races.map(i => ({ v: i, t: 'R' + d.races[i].r + ' · ' + d.races[i].gpShort }));
+    const go = (i) => { if (i >= 0 && i < d.races.length) this.setState({ idx: i }); };
+    const c = d.circuits[r.c];
+    const race = {
+      track: () => handOff('track', r.c),
+      y: r.y, r: r.r, date: fdate(r.date) + ' ' + r.y, cty: r.cty[1], name: r.gp, map: m[r.lay] || '',
+      laps: r.laps || '–', km: r.km ? Math.round(r.km) : '–', len: r.len || '–', turns: c.turns || '–',
+      circuit: c.full, place: c.place, held: c.held + ' world championship races here',
+    };
+    const res = r.res;
+    const fin = (x) => /^\d+$/.test(x[2]);
+    const podium = res.slice(0, 3).map(x => ({ f: face(F, D[x[0]].id), pos: x[2], first: D[x[0]].f, last: D[x[0]].l, team: T[x[1]].n, col: T[x[1]].col, gap: x[5] }));
+    const facts = [];
+    if (r.pole != null) {
+      const pr = res.find(x => x[0] === r.pole);
+      facts.push({ k: 'Pole position', v: D[r.pole].l, sub: r.qtime || '', col: pr ? T[pr[1]].col : '#888' });
+    }
+    if (r.fl) {
+      const fr = res.find(x => x[0] === r.fl[0]);
+      facts.push({ k: 'Fastest lap', v: D[r.fl[0]].l, sub: (r.fl[1] || '') + (r.fl[2] ? ' · lap ' + r.fl[2] : ''), col: fr ? T[fr[1]].col : '#888' });
+    }
+    const gains = res.filter(x => fin(x) && x[3]).map(x => ({ x, g: x[3] - (+x[2]) }));
+    if (gains.length) {
+      const b = gains.reduce((a, z) => z.g > a.g ? z : a, gains[0]);
+      facts.push({ k: 'Biggest climber', v: D[b.x[0]].l, sub: 'P' + b.x[3] + ' → P' + b.x[2] + ' (+' + b.g + ')', col: T[b.x[1]].col });
+    }
+    const nf = res.filter(fin).length;
+    const ns = res.filter(x => !NOSTART.includes(x[2])).length;
+    facts.push({ k: 'Finishers', v: nf + ' / ' + ns, sub: (ns - nf) + ' did not finish' + (res.length > ns ? ' · ' + (res.length - ns) + ' did not start' : ''), col: '#e10600' });
+    const rows = res.map(x => {
+      const g = fin(x) && x[3] ? x[3] - (+x[2]) : null;
+      return {
+        f: face(F, D[x[0]].id), pos: x[2], name: D[x[0]].n, team: T[x[1]].n, col: T[x[1]].col, grid: x[3] || '–',
+        delta: g == null ? '' : g > 0 ? '+' + g : g < 0 ? String(g) : '0',
+        dc: g > 0 ? '#3ddc97' : g < 0 ? '#ff7a80' : '#a6a6b0',
+        laps: x[4] == null ? '–' : x[4], gap: x[5] || '', pits: r.pits ? (r.pits[x[0]] || 0) : '–',
+        more: [x[3] && 'Grid ' + x[3], x[4] != null && x[4] < r.laps && x[4] + ' laps', r.pits && (r.pits[x[0]] || 0) + ((r.pits[x[0]] || 0) === 1 ? ' pit stop' : ' pit stops')].filter(Boolean).join(' · '),
+        pts: x[6] ? fpts(x[6]) : '', fl: x[7] ? 'FL' : '', op: fin(x) ? 1 : 0.5,
+      };
+    });
+    const mvAll = gains.map(z => ({ ab: ab(z.x[0]), g: z.g }));
+    const gmax = Math.max(1, ...mvAll.map(z => Math.abs(z.g)));
+    const moves = mvAll.map(z => ({ ab: z.ab, v: z.g > 0 ? '+' + z.g : String(z.g), gw: z.g > 0 ? (z.g / gmax * 100) + '%' : '0', lw: z.g < 0 ? (-z.g / gmax * 100) + '%' : '0' }));
+    return Object.assign(base, {
+      years, year: r.y, idx, raceOpts, race, podium, facts, rows, moves,
+      hasRes: res.length > 0, noRes: res.length === 0,
+      prev: () => go(idx - 1), next: () => go(idx + 1),
+      pickRace: (e) => go(+e.target.value),
+      pickYear: (e) => { const s = d.seasons[+e.target.value]; let i = s.races.length - 1; while (i > 0 && !d.races[s.races[i]].res.length) i--; go(s.races[i]); },
+      source: d.source,
+    });
+  }
+}
+</script>
