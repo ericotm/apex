@@ -40,5 +40,5 @@ function marks(list, y) {
   const ms = list.map((t) => { const m = PICS.marks[t.id]; return m && y >= m[0] ? m[1] : ''; }), slot = ms.some(Boolean);
   return ms.map((src) => ({ slot, on: !!src, src }));
 }
-const oneLogo = (m, l) => m.on ? { on: false, src: '' } : l;   // never both kinds for the same team
-function logo(F, team, y) { const l = (LOGOS[team] || []).find(z => y >= z[0] && y <= z[1]); return l ? { on: true, src: l[2] } : { on: false, src: '' }; }
+const oneLogo = (m, l) => m.on ? { on: false, src: '', bg: '' } : l;   // never both kinds for the same team
+function logo(F, team, y) { const l = (LOGOS[team] || []).find(z => y >= z[0] && y <= z[1]); return l ? { on: true, src: l[2], bg: l[3] || '#f2f2f5' } : { on: false, src: '', bg: '' }; }

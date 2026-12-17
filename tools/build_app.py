@@ -27,7 +27,11 @@ LAST = 9999  # "still in use"
 LOGO_FILES = [  # team, first season, last season, file
     ('McLaren', 2002, LAST, 'mclaren'), ('Mercedes', 2012, LAST, 'mercedes'), ('Alpine', 2021, LAST, 'alpine'),
     ('Audi', 2026, LAST, 'audi'), ('Cadillac', 2026, LAST, 'cadillac'), ('Haas', 2023, 2025, 'haas'),
-    ('Red Bull', 2005, 2012, 'redbull'),
+    ('Red Bull', 2005, LAST, 'redbull'),  # the 2005-2012 logo, the only free one
+    ('Williams', 2026, LAST, 'williams'), ('Haas', 2026, LAST, 'haas-2026'),
+]
+BADGE_FILES = [  # no free logo: our own letters on the team colour
+    ('Ferrari', 2002, LAST, 'ferrari', '#d3101c'), ('Aston Martin', 2021, LAST, 'aston-martin', '#0b6b4f'), ('Racing Bulls', 2025, LAST, 'racing-bulls', '#1446c8'),
 ]
 SCREENS = [  # address, source file, page title
     ('season', 'Main', 'Season'), ('race', 'Race', 'Race'), ('tracks', 'Tracks', 'Tracks'), ('drivers', 'Driver', 'Drivers'), ('teams', 'Team', 'Teams'),
@@ -70,7 +74,7 @@ def head(m):
 
 
 def logo(m):
-    return if_(m[1] + '.on', f'<img src="{{{{{m[1]}.src}}}}" alt="" style="height: 24px; max-width: 78px; object-fit: contain; flex: none; background: #f2f2f5; border-radius: 4px; padding: 3px 6px; box-sizing: border-box">')
+    return if_(m[1] + '.on', f'<img src="{{{{{m[1]}.src}}}}" alt="" style="height: 24px; max-width: 78px; object-fit: contain; flex: none; background: {{{{{m[1]}.bg}}}}; border-radius: 4px; padding: 3px 6px; box-sizing: border-box">')
 
 
 def mark(m):
@@ -181,7 +185,9 @@ sheets = ['img/heads.webp'] + [f'img/big-{i}.webp' for i in range(len(list((root
 logos = {}
 for team, a, b, f in LOGO_FILES:
     logos.setdefault(team, []).append([a, b, f'img/logo-{f}.png'])
-credit = ', '.join(logos) + ', all from Wikimedia Commons (public domain; Cadillac CC0)'
+credit = ', '.join(logos) + ', all from Wikimedia Commons (public domain; Cadillac CC0; Williams and Haas cropped)'
+for team, a, b, f, bg in BADGE_FILES:
+    logos[team] = [[a, b, f'img/logo-badge-{f}.png', bg]]
 shared = (read('src/shared.js').replace('const SHEETS = []', 'const SHEETS = ' + js(sheets))
           .replace('const LOGOS = {}', 'const LOGOS = ' + js(logos)).replace("const LOGO_CREDIT = ''", 'const LOGO_CREDIT = ' + js(credit)))
 app = read('src/runtime.js') + '\n' + read('src/cars.js') + '\n' + shared + '\nconst SCREENS = {};\n' + ''.join(screen(*x) for x in SCREENS) + read('src/shell.js')
