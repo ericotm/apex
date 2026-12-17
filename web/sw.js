@@ -12,13 +12,13 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
   await self.clients.claim();
   // All pictures (about 5 MB), so that every driver shows up offline too.
   const c = await caches.open(PICS);
-  for (const u of ['PICTURE_LIST']) if (!await c.match(u)) await c.add(u).catch(() => {});
+  for (const u of ['PICTURE_LIST']) if (!await c.match(u)) await c.add(new Request(u, { cache: 'no-cache' })).catch(() => {});
 })()));
 
 async function savedFirst(name, req) {
   const c = await caches.open(name), hit = await c.match(req);
   if (hit) return hit;
-  const res = await fetch(req);
+  const res = await fetch(req, { cache: 'no-cache' });
   if (res.ok) c.put(req, res.clone());
   return res;
 }
