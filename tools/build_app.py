@@ -40,13 +40,7 @@ LINKS = {f'{f}.dc.html': f'#/{a}' for a, f, _ in SCREENS}
 def car(m):
     c, w = m[1], int(m[2])
     return (f'<svg class="carart" viewBox="0 0 220 56" style="width: {w}px; height: {round(w * 56 / 220)}px; flex: none" aria-hidden="true">'
-            f'<image href="{{{{{c}.pic}}}}" x="0" y="2" width="220" height="52"></image>'
-            f'<path d="{{{{{c}.dark}}}}" fill="#2a2d33" stroke="rgba(255,255,255,.35)" stroke-width="1"></path>'
-            f'<path d="{{{{{c}.head}}}}" fill="#e9e9ee"></path>'
-            f'<path d="{{{{{c}.body}}}}" fill="{{{{{c}.c1}}}}" stroke="rgba(255,255,255,.4)" stroke-width="1"></path>'
-            f'<path d="{{{{{c}.acc}}}}" fill="{{{{{c}.c2}}}}"></path>'
-            f'<path d="{{{{{c}.wheels}}}}" fill="#101114" stroke="rgba(255,255,255,.45)" stroke-width="1.5"></path>'
-            f'<path d="{{{{{c}.rims}}}}" fill="#8b8f98"></path></svg>')
+            f'<image href="{{{{{c}.pic}}}}" x="0" y="2" width="220" height="52"></image></svg>')
 
 
 HELMET = ('<svg viewBox="0 0 64 60" style="{}" aria-hidden="true"><path d="M6 36C6 16 20 5 36 5c15 0 23 11 23 25v8H36l-4 9H12C8 47 6 42 6 36Z" '
@@ -190,7 +184,7 @@ for team, a, b, f in LOGO_FILES:
 credit = ', '.join(logos) + ', all from Wikimedia Commons (public domain; Cadillac CC0)'
 shared = (read('src/shared.js').replace('const SHEETS = []', 'const SHEETS = ' + js(sheets))
           .replace('const LOGOS = {}', 'const LOGOS = ' + js(logos)).replace("const LOGO_CREDIT = ''", 'const LOGO_CREDIT = ' + js(credit)))
-app = read('src/runtime.js') + '\n' + shared + '\nconst SCREENS = {};\n' + ''.join(screen(*x) for x in SCREENS) + read('src/shell.js')
+app = read('src/runtime.js') + '\n' + read('src/cars.js') + '\n' + shared + '\nconst SCREENS = {};\n' + ''.join(screen(*x) for x in SCREENS) + read('src/shell.js')
 (out / 'app.js').write_text(app, encoding='utf-8', newline='\n')
 for p in (pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root.parent / 'build',):
     for f in ('f1.json', 'maps.json'):
