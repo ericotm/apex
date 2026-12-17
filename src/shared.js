@@ -5,7 +5,14 @@ const CARS = {
   halo: { body: 'M20 45 L22 36 Q52 32 72 21 Q82 10 94 10 L100 11 Q106 22 112 27 L140 29 Q184 35 214 44 L214 47 L24 49 Z', acc: 'M56 48 Q62 35 92 33 L132 35 L150 48 Z', dark: 'M4 9 h28 v5 h-28 Z M4 8 h4 v20 h-4 Z M14 14 h6 l8 22 h-8 Z M184 47 h35 v4 h-35 Z M102 15 Q118 10 132 20 L138 29 L134 29 L129 22 Q118 14 104 18 Z', head: 'M107 23 a5.5 5.5 0 1 1 11 0 a5.5 5.5 0 1 1 -11 0 Z', r: 14 },
 };
 function disc(x, cy, r) { return 'M' + (x - r) + ' ' + cy + ' a' + r + ' ' + r + ' 0 1 1 ' + 2 * r + ' 0 a' + r + ' ' + r + ' 0 1 1 ' + -2 * r + ' 0 Z '; }
+// Optional pictures: cars by 'team-id year', small white logos by team id as [first season, file]. Empty here: the drawings are used.
+const PICS = { cars: {}, marks: {} };
+const CAR_NOTE = Object.keys(PICS.cars).length ? 'teams racing today are shown with their current car' : '';
+// A team with a picture keeps it for every season, until there are pictures of the older cars (an exact year wins).
 function carArt(d, ti, y) {
+  const own = d.teams[ti].id + ' ', last = Object.keys(PICS.cars).filter((k) => k.startsWith(own)).sort().pop();
+  const pic = PICS.cars[own + y] || PICS.cars[last];
+  if (pic) return { pic, body: '', acc: '', dark: '', head: '', wheels: '', rims: '', c1: 'none', c2: 'none' };
   const s = y < 1968 ? CARS.cigar : y < 2018 ? CARS.wing : CARS.halo;
   const l = (d.liv[ti] || []).find(z => y >= z[0] && y <= z[1]);
   return { body: s.body, acc: s.acc, dark: s.dark, head: s.head, wheels: disc(44, 54 - s.r, s.r) + disc(174, 54 - s.r, s.r), rims: disc(44, 54 - s.r, 5) + disc(174, 54 - s.r, 5), c1: l ? l[2] : d.teams[ti].col, c2: l ? l[3] : '#F2F2F2' };
@@ -35,4 +42,10 @@ function face(F, id) {
 // Team logos, each only for the seasons it belongs to.
 const LOGOS = {};
 const LOGO_CREDIT = '';
+// Small logos for a list of teams. If any team in it has one, the others get an empty space so the names line up.
+function marks(list, y) {
+  const ms = list.map((t) => { const m = PICS.marks[t.id]; return m && y >= m[0] ? m[1] : ''; }), slot = ms.some(Boolean);
+  return ms.map((src) => ({ slot, on: !!src, src }));
+}
+const oneLogo = (m, l) => m.on ? { on: false, src: '' } : l;   // never both kinds for the same team
 function logo(F, team, y) { const l = (LOGOS[team] || []).find(z => y >= z[0] && y <= z[1]); return l ? { on: true, src: l[2] } : { on: false, src: '' }; }

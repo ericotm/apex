@@ -39,7 +39,7 @@
 <sc-for list="{{list}}" as="x">
 <div class="row g-re">
 <span class="h" style="font-size: 20px">{{x.rank}}</span>
-<span style="display: flex; align-items: center; gap: 12px; min-width: 0"><a class="pic" href="{{x.url}}" tabindex="-1" aria-hidden="true"><!--HEADIF:x.f:x.col:40--></a><span style="min-width: 0"><span style="font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><a class="lk" href="{{x.url}}">{{x.name}}</a></span><span style="color: #a6a6b0; font-size: 13px"><a class="lk" href="{{x.tl}}">{{x.team1}}</a>{{x.span}}</span><span class="narrow">{{x.rate}}</span></span></span>
+<span style="display: flex; align-items: center; gap: 12px; min-width: 0"><a class="pic" href="{{x.url}}" tabindex="-1" aria-hidden="true"><!--HEADIF:x.f:x.col:40--></a><!--MARK:x.mk:30--><span style="min-width: 0"><span style="font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><a class="lk" href="{{x.url}}">{{x.name}}</a></span><span style="color: #a6a6b0; font-size: 13px"><a class="lk" href="{{x.tl}}">{{x.team1}}</a>{{x.span}}</span><span class="narrow">{{x.rate}}</span></span></span>
 <span class="bar wide" style="height: 12px"><i class="stripes" style="width: {{x.w}}; background-color: {{x.col}}"></i></span>
 <span class="mono r" style="font-weight: 500; font-size: 17px">{{x.v}}</span>
 <span class="mono r wide" style="color: #c4c4cc; white-space: nowrap">{{x.rate}}</span>
@@ -123,11 +123,12 @@ class Component extends Screen {
       const name = who === 'd' ? D[k].n : T[k].n;
       const span = a.y0 === a.y1 ? String(a.y0) : a.y0 + '–' + a.y1;
       return {
-        f: who === 'd' ? face(st.F, D[k].id) : null, team: who !== 'd', rank, name, first: who === 'd' ? D[k].f : (T[k].nat[1] || ''), last: who === 'd' ? D[k].l : T[k].n,
+        f: who === 'd' ? face(st.F, D[k].id) : null, id: who === 'd' ? '' : T[k].id, team: who !== 'd', rank, name, first: who === 'd' ? D[k].f : (T[k].nat[1] || ''), last: who === 'd' ? D[k].l : T[k].n,
         url: who === 'd' ? driverUrl(D[k]) : teamUrl(T[k]), team1: who === 'd' ? T[mainTeam].n : '', tl: who === 'd' ? teamUrl(T[mainTeam]) : '', span: (who === 'd' ? ' · ' : '') + span, col,
         v: metric === 'pts' ? fpts(v) : v, w: Math.max(1.5, v / max * 100) + '%', rate: rateOf(a),
       };
     });
+    if (who !== 'd') marks(list, 9999).forEach((m, i) => { list[i].mk = m; });
     const top3 = list.slice(0, 3).map((x, i) => Object.assign({}, x, { h: ['300px', '260px', '230px'][i] }));
     return Object.assign(base, {
       whoOpts, metrics, eras, era, top3, list: list.slice(3),

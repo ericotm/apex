@@ -92,7 +92,7 @@
 <sc-for list="{{teams}}" as="t">
 <div style="display: grid; grid-template-columns: 28px minmax(0, 1fr) 64px; gap: 10px; align-items: center">
 <span class="h" style="font-size: 20px">{{t.pos}}</span>
-<span style="min-width: 0"><span style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px"><span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><a class="lk" href="{{t.tl}}">{{t.name}}</a></span><!--LOGO:t.lg--></span><span class="bar" style="display: block; margin-top: 6px; height: 10px; border-radius: 3px"><i class="stripes" style="width: {{t.w}}; background-color: {{t.col}}"></i></span></span>
+<span style="display: flex; align-items: center; gap: 12px; min-width: 0"><!--MARK:t.mk:30--><sc-if value="{{t.ls}}"><span class="lgs"><!--LOGO:t.lg--></span></sc-if><span style="min-width: 0; flex: 1"><span style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px"><span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><a class="lk" href="{{t.tl}}">{{t.name}}</a></span></span><span class="bar" style="display: block; margin-top: 6px; height: 10px; border-radius: 3px"><i class="stripes" style="width: {{t.w}}; background-color: {{t.col}}"></i></span></span></span>
 <span class="mono r">{{t.pts}}</span>
 </div>
 </sc-for>
@@ -214,7 +214,10 @@ class Component extends Screen {
       cs = Object.keys(sum).map(Number).sort((a, b) => sum[b] - sum[a]).map((t, i) => [t, String(i + 1), sum[t], 0]);
     }
     const cmax = cs.length ? cs[0][2] || 1 : 1;
-    const teams = cs.slice(0, 12).map(x => ({ tl: teamUrl(T[x[0]]), lg: logo(F, T[x[0]].n, year), pos: x[1], name: T[x[0]].n, col: T[x[0]].col, pts: fpts(x[2]), w: Math.max(1.5, x[2] / cmax * 100) + '%' }));
+    const cmk = marks(cs.slice(0, 12).map(x => T[x[0]]), year);
+    const teams = cs.slice(0, 12).map((x, i) => ({ tl: teamUrl(T[x[0]]), mk: cmk[i], lg: oneLogo(cmk[i], logo(F, T[x[0]].n, year)), pos: x[1], name: T[x[0]].n, col: T[x[0]].col, pts: fpts(x[2]), w: Math.max(1.5, x[2] / cmax * 100) + '%' }));
+    const ls = teams.some(t => t.lg.on);
+    teams.forEach(t => { t.ls = ls; });
     const won = S.ds.find(x => x[3] === 1);
     const cx = won || lead;
     const cd = D[cx[0]];

@@ -41,7 +41,7 @@
 <sc-if value="{{open}}">
 <section data-drill="1" class="card" style="overflow: hidden; border-color: rgba(225,6,0,.6)" aria-live="polite">
 <div style="padding: 20px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
-<div><h2 class="h" style="font-size: 26px">{{drill.title}}</h2><div style="color: #a6a6b0; font-size: 14px; margin-top: 6px">{{drill.note}}</div></div>
+<div><h2 class="h" style="font-size: 26px">{{drill.title}}</h2><div style="color: #a6a6b0; font-size: 14px; margin-top: 6px">{{drill.note}}{{drill.carNote}}</div></div>
 <button class="btn" onClick="{{drill.close}}">Close</button>
 </div>
 <div style="overflow: auto; max-height: 560px">
@@ -232,6 +232,7 @@ class Component extends Screen {
       list.reverse();
       drill = {
         title: x.l + ' · ' + (open === 'pts' ? 'scoring races' : K.v + ' ' + K.one + (K.v === 1 ? '' : 's')),
+        carNote: CAR_NOTE && open !== 't' && open !== 'dt' ? ' T' + CAR_NOTE.slice(1) + '.' : '',
         note: open === 't' ? 'Newest first.' : open === 'pts' ? list.length + ' races. The total also includes sprint points, which are not listed here.' : 'Newest first. Pick a race for its full result.',
         col: K.col || (open === 't' ? 'Season' : 'Time / gap'), rows: list, close: () => this.setState({ open: null }),
       };

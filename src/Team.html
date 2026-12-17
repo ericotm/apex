@@ -34,7 +34,7 @@
 <div style="font-weight: 700; margin-top: 10px; max-width: 520px">{{t.won}}</div>
 </div>
 <div class="garage" style="flex: 0 1 420px; box-sizing: border-box; background: rgba(8,8,10,.9); border-radius: 12px; padding: 20px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px">
-<div style="display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 24px"><span class="eyebrow">{{t.carYear}} car</span><!--LOGO:t.lg--></div>
+<div style="display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 24px"><span class="eyebrow">{{t.carYear}} car</span><!--MARK:t.mk:40--><!--LOGO:t.lg--></div>
 <!--CAR:t.car:300-->
 <div style="text-align: center"><div style="font-weight: 700">{{t.chassis}}</div><div class="sub">{{t.engine}}</div></div>
 </div>
@@ -49,7 +49,7 @@
 <sc-if value="{{open}}">
 <section data-drill="1" class="card" style="overflow: hidden; border-color: rgba(225,6,0,.6)" aria-live="polite">
 <div style="padding: 20px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
-<div><h2 class="h" style="font-size: 26px">{{drill.title}}</h2><div style="color: #a6a6b0; font-size: 14px; margin-top: 6px">{{drill.note}}</div></div>
+<div><h2 class="h" style="font-size: 26px">{{drill.title}}</h2><div style="color: #a6a6b0; font-size: 14px; margin-top: 6px">{{drill.note}}{{drill.carNote}}</div></div>
 <span style="display: flex; gap: 8px; flex-wrap: wrap"><sc-if value="{{drill.cut}}"><button class="btn" onClick="{{drill.all}}">Show all {{drill.n}}</button></sc-if><button class="btn" onClick="{{drill.close}}">Close</button></span>
 </div>
 <div style="overflow: auto; max-height: 560px">
@@ -225,7 +225,7 @@ class Component extends Screen {
     const kings = ys.map(y => [y, d.seasons[y].ds.find(z => z[3] === 1 && z[4] === i)]).filter(z => z[1]);
     const t = {
       n: x.n, full: x.full === x.n ? '' : x.full, long: x.n.length > 9 ? 'long' : '', fs: x.n.length > 18 ? '48px' : x.n.length > 9 ? '68px' : '104px', nat: x.nat[1] || '', col: x.col,
-      span: spanOf(i) + ' · ' + many(ys.length, 'season'), lg: logo(st.F, x.n, lastY), car: carArt(d, i, lastY), carYear: lastY, chassis: x.n + ' ' + lastCar[0], engine: lastCar[2] || lastCar[1],
+      span: spanOf(i) + ' · ' + many(ys.length, 'season'), mk: marks([x], lastY)[0], lg: oneLogo(marks([x], lastY)[0], logo(st.F, x.n, lastY)), car: carArt(d, i, lastY), carYear: lastY, chassis: x.n + ' ' + lastCar[0], engine: lastCar[2] || lastCar[1],
     };
     const titles = champs.length > 3 ? [champs.length + '× champion'] : champs.map(r => 'Champion ' + r.y);
     t.won = champs.length > 3 ? yearsOf(champs.map(r => r.y)) : '';
@@ -269,6 +269,7 @@ class Component extends Screen {
       const cut = n > list.length;
       drill = {
         title: x.n + ' · ' + (open === 'pts' ? 'scoring races' : many(K.v, K.one)), col: K.col, rows: list, n, cut, all: () => this.setState({ every: true }), close: () => this.setState({ open: null }),
+        carNote: CAR_NOTE && open !== 't' && open !== 'dt' ? ' T' + CAR_NOTE.slice(1) + '.' : '',
         note: (cut ? 'The latest ' + CAP + ', newest first. ' : 'Newest first. ') + ({ t: 'The constructors’ championship, which started in 1958. A season opens its last race.', dt: 'Drivers who became world champion with this team. A season opens its last race.', st: 'Shows the team’s best finisher in each race.', pts: 'Race points of all its cars. Sprint points are not listed here, and some early seasons counted only the best car.' }[open] || 'Pick a race for its full result.'),
       };
     }

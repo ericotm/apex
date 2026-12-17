@@ -11,6 +11,7 @@ Each template is compiled into a plain JavaScript render function, so the app ne
   <!--FACE:x.f:css-->      driver photo (or helmet) with that css; FACEIF hides it when x.f is empty
   <!--HEAD:x.f:x.col:40--> small head on the team colour; HEADIF shows a colour bar when x.f is empty
   <!--LOGO:x.lg-->         team logo, if there is one for that season
+  <!--MARK:x.mk:30-->      small white team logo from PICS.marks, see marks() in shared.js
 """
 import hashlib
 import json
@@ -39,6 +40,7 @@ LINKS = {f'{f}.dc.html': f'#/{a}' for a, f, _ in SCREENS}
 def car(m):
     c, w = m[1], int(m[2])
     return (f'<svg class="carart" viewBox="0 0 220 56" style="width: {w}px; height: {round(w * 56 / 220)}px; flex: none" aria-hidden="true">'
+            f'<image href="{{{{{c}.pic}}}}" x="0" y="2" width="220" height="52"></image>'
             f'<path d="{{{{{c}.dark}}}}" fill="#2a2d33" stroke="rgba(255,255,255,.35)" stroke-width="1"></path>'
             f'<path d="{{{{{c}.head}}}}" fill="#e9e9ee"></path>'
             f'<path d="{{{{{c}.body}}}}" fill="{{{{{c}.c1}}}}" stroke="rgba(255,255,255,.4)" stroke-width="1"></path>'
@@ -75,6 +77,12 @@ def head(m):
 
 def logo(m):
     return if_(m[1] + '.on', f'<img src="{{{{{m[1]}.src}}}}" alt="" style="height: 24px; max-width: 78px; object-fit: contain; flex: none; background: #f2f2f5; border-radius: 4px; padding: 3px 6px; box-sizing: border-box">')
+
+
+def mark(m):
+    k, w = m[1], m[2]
+    return if_(k + '.slot', f'<span style="width: {w}px; height: {w}px; flex: none; display: block">'
+               + if_(k + '.on', f'<img src="{{{{{k}.src}}}}" alt="" style="width: {w}px; height: {w}px; display: block">') + '</span>')
 
 
 # ---- template -> JavaScript ----
@@ -159,6 +167,7 @@ def screen(address, name, title):
     html = re.sub(r'<!--FACE(IF)?:([\w.]+):([^>]+?)-->', photo, html)
     html = re.sub(r'<!--HEAD(IF)?:([\w.]+):([\w.]+):(\d+)-->', head, html)
     html = re.sub(r'<!--LOGO:([\w.]+)-->', logo, html)
+    html = re.sub(r'<!--MARK:([\w.]+):(\d+)-->', mark, html)
     t = Template(name)
     t.feed(html)
     t.close()

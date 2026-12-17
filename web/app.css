@@ -173,3 +173,6 @@ button,a,select{touch-action:manipulation}
 .c-cr td:nth-child(1){grid-area:n}.c-cr td:nth-child(2){grid-area:by;overflow-wrap:anywhere}.c-cr td:nth-child(3){grid-area:lic}.c-cr td:nth-child(4){grid-area:src}
 .c-dd a.go,.c-td a.go,.c-tl a.go,.c-cr a.go{display:inline-block;padding:6px 0;margin:-4px 0}
 }
+
+/* constructors: logo to the left of the name and bar */
+.lgs{width:54px;flex:none;display:flex;justify-content:center}.lgs img{max-width:54px!important;padding:3px 5px!important}

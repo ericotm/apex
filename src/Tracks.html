@@ -83,7 +83,7 @@
 <section class="card" style="padding: 20px 12px 12px">
 <h2 class="h" style="font-size: 20px; padding: 0 8px 8px">{{b.k}}</h2>
 <sc-for list="{{b.rows}}" as="x">
-<button onClick="{{x.pick}}" aria-label="{{x.aria}}" style="display: grid; grid-template-columns: 130px minmax(0, 1fr) 30px; gap: 12px; align-items: center; width: 100%; min-height: 44px; padding: 0 8px; border: 0; background: transparent; text-align: left; border-radius: 8px"><span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{x.name}}</span><span class="bar" style="height: 12px"><i class="stripes" style="width: {{x.w}}; background-color: {{x.col}}"></i></span><span class="mono r" style="font-weight: 500">{{x.v}}</span></button>
+<button onClick="{{x.pick}}" aria-label="{{x.aria}}" style="display: grid; grid-template-columns: 130px minmax(0, 1fr) 30px; gap: 12px; align-items: center; width: 100%; min-height: 44px; padding: 0 8px; border: 0; background: transparent; text-align: left; border-radius: 8px"><span style="display: flex; align-items: center; gap: 8px; min-width: 0"><!--MARK:x.mk:24--><span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{x.name}}</span></span><span class="bar" style="height: 12px"><i class="stripes" style="width: {{x.w}}; background-color: {{x.col}}"></i></span><span class="mono r" style="font-weight: 500">{{x.v}}</span></button>
 </sc-for>
 </section>
 </sc-for>
@@ -113,7 +113,7 @@
 
 <section class="card" style="overflow: hidden">
 <div style="padding: 22px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
-<div><h2 class="h" style="font-size: 26px">Year by year</h2><div class="eyebrow" style="margin-top: 6px">Winner, pole and race fastest lap</div></div>
+<div><h2 class="h" style="font-size: 26px">Year by year</h2><div class="eyebrow" style="margin-top: 6px">Winner, pole and race fastest lap{{carNote}}</div></div>
 <button class="btn" onClick="{{flip}}">{{flipLabel}}</button>
 </div>
 <div style="overflow-x: auto">
@@ -276,6 +276,7 @@ class Component extends Screen {
       return { name: shortOf(g, z.key), aria: nameOf(g, z.key) + ', ' + many(z.n, WORD[g]), v: z.n, w: z.n / G[g][0].n * 100 + '%', col: g === 'eng' ? '#e10600' : T[lw[1]].col, pick: toggle(g, z.key) };
     }) });
     const boards = [board('w', 'Drivers by wins'), board('team', 'Teams by wins'), board('eng', 'Engines by wins')];
+    marks(G.team.slice(0, 6).map(z => T[z.key]), 9999).forEach((m, i) => { boards[1].rows[i].mk = m; });
 
     // --- evolution chart ---
     const flms = (r) => r.fl ? r.fl[3] : null;
@@ -330,6 +331,7 @@ class Component extends Screen {
     return Object.assign(base, {
       hits, showHits: hits.length > 0, options, count: ids.length, sel, pickSel: (e) => choose(e.target.value),
       tr: { name: c.nick, full: c.full, place: c.place, cty: c.cty[1], years: y0 === y1 ? String(y0) : y0 + '–' + y1, races: R.length, racesLabel: R.length === 1 ? 'Race' : 'Races', len: lastR.len || c.len, turns: c.turns || '–', lays: layCount, laysLabel: layCount === 1 ? 'Layout used' : 'Layouts used', map: m[lastR.lay] || '' },
+      carNote: CAR_NOTE && ' · ' + CAR_NOTE,
       tiles, open: !!open, drill, closeDrill: () => this.setState({ open: null }), boards,
       ticks, grid: ticks.map(k => 'M0 ' + k.y.toFixed(1) + ' H1000').join(' '), laysPath: changes.map(i => 'M' + (i / n * 1000).toFixed(1) + ' 0 V300').join(' '), showLay: changes.length > 0, multiLay, zoom: () => this.setState({ zoom: !st.zoom, hover: null }), zoomLabel: st.zoom ? 'Show all layouts' : 'Zoom to current layout',
       poLine: line(r => r.qms), poDots: dots(r => r.qms), flLine: line(flms), flDots: dots(flms), cols, xl,
