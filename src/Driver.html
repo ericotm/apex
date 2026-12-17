@@ -25,7 +25,7 @@
 <div class="h first" style="font-size: 36px; margin-top: 16px">{{p.first}}</div>
 <div class="h last {{p.long}}" style="font-size: 104px">{{p.last}}</div>
 <div style="font-weight: 700; font-size: 17px; margin-top: 12px">{{p.born}}</div>
-<div style="font-size: 16px; margin-top: 4px">{{p.teams}}</div>
+<div style="font-size: 16px; margin-top: 4px"><sc-for list="{{p.teams}}" as="n">{{n.sep}}<a class="lk" href="{{n.href}}">{{n.n}}</a></sc-for></div>
 <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; max-width: 700px">
 <sc-for list="{{titles}}" as="t"><span class="h" style="background: #0a0a0a; color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 18px">{{t}}</span></sc-for>
 </div>
@@ -52,7 +52,7 @@
 <tr>
 <td><span class="mono" style="font-weight: 500">{{x.y}}</span></td>
 <td><a class="go" href="Race.dc.html" onClick="{{x.go}}">{{x.gp}}</a><span class="sub">{{x.track}}</span></td>
-<td><span style="display: flex; align-items: center; gap: 12px"><!--CAR:x.car:84--><span><b>{{x.team}}</b><span class="sub">{{x.chassis}}</span></span></span></td>
+<td><span style="display: flex; align-items: center; gap: 12px"><!--CAR:x.car:84--><span><b><a class="lk" href="{{x.tl}}">{{x.team}}</a></b><span class="sub">{{x.chassis}}</span></span></span></td>
 <td>{{x.eng}}</td>
 <td style="text-align: right"><span class="mono">{{x.grid}}</span></td>
 <td style="text-align: right"><span class="h" style="font-size: 20px; color: {{x.fc}}">{{x.fin}}</span></td>
@@ -67,17 +67,17 @@
 
 <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px">
 <sc-for list="{{moments}}" as="mo">
-<a class="card" href="Race.dc.html" onClick="{{mo.go}}" style="padding: 18px 20px; display: flex; gap: 16px; align-items: center">
+<div class="card racecard" style="padding: 18px 20px; flex-direction: row; gap: 16px; align-items: center"><a class="cover" href="Race.dc.html" onClick="{{mo.go}}" aria-label="{{mo.k}}: {{mo.v}}, full result"></a>
 <svg viewBox="0 0 500 500" style="width: 56px; height: 56px; flex: none" aria-hidden="true"><path d="{{mo.map}}" fill="none" stroke="#fff" stroke-width="24" stroke-linejoin="round"></path></svg>
-<span><span class="eyebrow" style="display: block">{{mo.k}}</span><span style="font-weight: 700; font-size: 17px; display: block; margin-top: 4px">{{mo.v}}</span><span class="mono" style="color: #a6a6b0; font-size: 13px">{{mo.sub}}</span></span>
-</a>
+<span><span class="eyebrow" style="display: block">{{mo.k}}</span><span style="font-weight: 700; font-size: 17px; display: block; margin-top: 4px">{{mo.v}}</span><span class="mono" style="color: #a6a6b0; font-size: 13px"><a class="lk up" href="{{mo.tl}}">{{mo.team}}</a> · {{mo.sub}}</span></span>
+</div>
 </sc-for>
 </section>
 
 <section class="card pad" style="padding: 24px 28px">
 <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px">
 <div><h2 class="h" style="font-size: 26px">Championship finishes</h2><div class="eyebrow" style="margin-top: 6px">Final position each season · taller is better</div></div>
-<div style="display: flex; gap: 14px; flex-wrap: wrap"><sc-for list="{{legend}}" as="lg"><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{lg.col}}"></span>{{lg.n}}</span></sc-for></div>
+<div style="display: flex; gap: 14px; flex-wrap: wrap"><sc-for list="{{legend}}" as="lg"><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{lg.col}}"></span><a class="lk" href="{{lg.tl}}">{{lg.n}}</a></span></sc-for></div>
 </div>
 <div style="overflow-x: auto; margin-top: 18px">
 <div style="display: flex; align-items: flex-end; gap: 6px; height: 260px; min-width: {{chartMin}}; border-bottom: 1px solid rgba(255,255,255,.25)">
@@ -102,7 +102,7 @@
 <sc-for list="{{seasons}}" as="s">
 <div class="row g-se">
 <span class="mono" style="font-weight: 500">{{s.y}}</span>
-<span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span style="width: 4px; height: 24px; border-radius: 2px; flex: none; background: {{s.col}}"></span><span style="min-width: 0"><span class="cut">{{s.team}}</span><span class="narrow">{{s.more}}</span></span></span>
+<span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span style="width: 4px; height: 24px; border-radius: 2px; flex: none; background: {{s.col}}"></span><span style="min-width: 0"><span class="cut"><sc-for list="{{s.team}}" as="n">{{n.sep}}<a class="lk" href="{{n.href}}">{{n.n}}</a></sc-for></span><span class="narrow">{{s.more}}</span></span></span>
 <span class="h r" style="font-size: 20px; color: {{s.pc}}">{{s.pos}}</span>
 <span class="mono r">{{s.pts}}</span>
 <span class="mono r wide">{{s.st}}</span>
@@ -131,7 +131,7 @@ class Component extends Screen {
         // index once: per driver, the races they entered
         const byDriver = {};
         d.races.forEach((r, ri) => r.res.forEach(x => { (byDriver[x[0]] = byDriver[x[0]] || []).push([ri, x]); }));
-        const want = takeOver('driver') || 'lewis-hamilton';
+        const want = askedId() || 'lewis-hamilton';
         const id = Math.max(0, d.drivers.findIndex(x => x.id === want));
         this.setState({ d, m, F, byDriver, sel: id });
       })
@@ -153,7 +153,7 @@ class Component extends Screen {
     if (ql.length >= 2) {
       hits = D.map((x, i) => ({ x, i })).filter(o => plain(o.x.n).includes(ql))
         .sort((a, b) => b.x.st - a.x.st).slice(0, 8)
-        .map(o => { const t = lastTeam(o.i); return { f: face(st.F, o.x.id), name: o.x.n, span: spanOf(o.i), col: t == null ? '#666' : T[t].col, pick: () => this.setState({ sel: o.i, q: '', open: null }) }; });
+        .map(o => { const t = lastTeam(o.i); return { f: face(st.F, o.x.id), name: o.x.n, span: spanOf(o.i), col: t == null ? '#666' : T[t].col, pick: () => { showId(driverUrl(o.x)); this.setState({ sel: o.i, q: '', open: null }); } }; });
     }
     const i = st.sel;
     const x = D[i];
@@ -176,7 +176,7 @@ class Component extends Screen {
       const s = seasonsMap[y];
       const tid = +Object.keys(s.teams).sort((a, b) => s.teams[b] - s.teams[a])[0];
       const ds = d.seasons[y].ds.find(z => z[0] === i);
-      return { y, tid, team: Object.keys(s.teams).map(t => T[t].n).join(' / '), col: T[tid].col, pos: ds ? ds[1] : '–', posN: ds ? +ds[1] || null : null, pts: ds ? fpts(ds[2]) : '0', champ: ds && ds[3] === 1, st: s.st, w: s.w, p: s.p, pp: s.pp };
+      return { y, tid, team: links(Object.keys(s.teams), t => T[t].n, t => teamUrl(T[t]), ' / '), col: T[tid].col, pos: ds ? ds[1] : '–', posN: ds ? +ds[1] || null : null, pts: ds ? fpts(ds[2]) : '0', champ: ds && ds[3] === 1, st: s.st, w: s.w, p: s.p, pp: s.pp };
     });
     const teamsOrder = [];
     rows.forEach(r => { if (!teamsOrder.includes(r.tid)) teamsOrder.push(r.tid); });
@@ -186,7 +186,7 @@ class Component extends Screen {
       f: face(st.F, x.id), first: x.f, last: x.l, long: x.l.length > 9 ? 'long' : '', nat: x.nat[1] || '', big: x.no || x.ab || '',
       span: years.length ? years[0] + (years.length > 1 ? '–' + years[years.length - 1] : '') + ' · ' + years.length + ' season' + (years.length > 1 ? 's' : '') : '',
       born: x.dob ? 'Born ' + fdate(x.dob) + (x.pob ? ', ' + x.pob : '') + (x.dod ? ' · died ' + fdate(x.dod) + ' aged ' + age(x.dob, x.dod) : ' · age ' + age(x.dob)) : '',
-      teams: teamsOrder.map(t => T[t].n).join(' · '), col: mainCol,
+      teams: links(teamsOrder, t => T[t].n, t => teamUrl(T[t]), ' · '), col: mainCol,
     };
     const titles = champYears.map(y => 'Champion ' + y);
     const pct = (a, b) => b ? Math.round(a / b * 1000) / 10 + '%' : '–';
@@ -216,7 +216,7 @@ class Component extends Screen {
         const r = d.races[ri], c = d.cars[w[8]] || ['', '–', ''], num = /^\d+$/.test(w[2]);
         return {
           y: r.y, gp: r.gpShort, track: d.circuits[r.c].nick + ' · ' + fdate(r.date), go: () => handOff('race', ri),
-          car: carArt(d, w[1], r.y), team: T[w[1]].n, chassis: c[0], eng: c[1], grid: w[3] || '–', fin: num ? 'P' + w[2] : w[2],
+          car: carArt(d, w[1], r.y), team: T[w[1]].n, tl: teamUrl(T[w[1]]), chassis: c[0], eng: c[1], grid: w[3] || '–', fin: num ? 'P' + w[2] : w[2],
           fc: w[2] === '1' ? '#ffd84d' : num ? '#fcfcfc' : '#a6a6b0', val: K.val ? K.val(r, w) : w[5] || '–',
         };
       };
@@ -239,7 +239,7 @@ class Component extends Screen {
     const momentOf = (k, ent) => {
       if (!ent) return null;
       const r = d.races[ent[0]];
-      return { k, go: () => handOff('race', ent[0]), v: r.y + ' ' + r.gpShort, sub: T[ent[1][1]].n + ' · ' + (/^\d+$/.test(ent[1][2]) ? 'P' + ent[1][2] : ent[1][5] || ent[1][2]), map: m[r.lay] || '' };
+      return { k, go: () => handOff('race', ent[0]), v: r.y + ' ' + r.gpShort, team: T[ent[1][1]].n, tl: teamUrl(T[ent[1][1]]), sub: (/^\d+$/.test(ent[1][2]) ? 'P' + ent[1][2] : ent[1][5] || ent[1][2]), map: m[r.lay] || '' };
     };
     const wins = e.filter(z => z[1][2] === '1');
     const started = e.filter(z => !NOSTART.includes(z[1][2]));
@@ -251,7 +251,7 @@ class Component extends Screen {
       label: r.posN ? 'P' + r.posN : '–', lc: r.champ ? '#ffd84d' : '#c4c4cc',
       h: r.posN ? Math.max(4, (worst + 1 - r.posN) / worst * 88) + '%' : '2%', col: r.col,
     }));
-    const legend = teamsOrder.map(t => ({ n: T[t].n, col: T[t].col }));
+    const legend = teamsOrder.map(t => ({ n: T[t].n, tl: teamUrl(T[t]), col: T[t].col }));
     const seasons = rows.slice().reverse().map(r => Object.assign({}, r, { pc: r.champ ? '#ffd84d' : '#fcfcfc', more: r.st + (r.st === 1 ? ' start' : ' starts') + (r.p ? ' · ' + r.p + (r.p === 1 ? ' podium' : ' podiums') : '') + (r.pp ? ' · ' + r.pp + (r.pp === 1 ? ' pole' : ' poles') : '') }));
     return Object.assign(base, {
       hits, showHits: hits.length > 0, p, titles, tiles, open: !!open, drill, moments, bars, legend, seasons,

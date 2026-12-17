@@ -13,6 +13,12 @@ function carArt(d, ti, y) {
 // Pass a choice to another screen. If the browser blocks storage, that screen opens on its default.
 function handOff(k, v) { try { localStorage.setItem('apex.' + k, String(v)); } catch (e) {} }
 function takeOver(k) { try { const v = localStorage.getItem('apex.' + k); localStorage.removeItem('apex.' + k); return v; } catch (e) { return null; } }
+// Every driver and team has an address of its own: #/drivers?id=ayrton-senna, #/teams?id=lotus
+const driverUrl = (x) => '#/drivers?id=' + x.id, teamUrl = (x) => '#/teams?id=' + x.id;
+const askedId = () => new URLSearchParams(location.hash.split('?')[1] || '').get('id');
+function showId(url) { history.replaceState(history.state, '', url); }
+// Several names in a row, each with its own link: "Senna, Prost".
+const links = (list, name, url, sep) => list.map((x, i) => ({ sep: i ? sep || ', ' : '', n: name(x), href: url(x) }));
 // Accent-insensitive search: "raikkonen" finds Räikkönen.
 function plain(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
 const NOSTART = ['DNS', 'DNQ', 'DNPQ', 'DNP', 'EX'];

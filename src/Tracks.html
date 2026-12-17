@@ -56,7 +56,7 @@
 <section data-drill="1" class="card" style="overflow: hidden; border-color: rgba(225,6,0,.6)" aria-live="polite">
 <div style="padding: 20px 20px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap">
 <div><h2 class="h" style="font-size: 26px">{{drill.title}}</h2><div style="color: #a6a6b0; font-size: 14px; margin-top: 6px">{{drill.note}}</div></div>
-<button class="btn" onClick="{{closeDrill}}">Close</button>
+<span style="display: flex; gap: 8px; flex-wrap: wrap"><sc-if value="{{drill.page}}"><a class="btn" href="{{drill.page}}">{{drill.pageLabel}}</a></sc-if><button class="btn" onClick="{{closeDrill}}">Close</button></span>
 </div>
 <div style="overflow: auto; max-height: 520px">
 <table class="t c-td" style="width: 100%; min-width: 860px">
@@ -66,8 +66,8 @@
 <tr>
 <td><span class="mono" style="font-weight: 500">{{x.y}}</span></td>
 <td><a class="go" href="Race.dc.html" onClick="{{x.go}}">{{x.gp}}</a></td>
-<td><a class="go" href="Driver.dc.html" onClick="{{x.goDriver}}">{{x.name}}</a></td>
-<td><span style="display: flex; align-items: center; gap: 12px"><!--CAR:x.car:84--><span><b>{{x.team}}</b><span class="sub">{{x.chassis}}</span></span></span></td>
+<td><a class="go" href="{{x.dl}}">{{x.name}}</a></td>
+<td><span style="display: flex; align-items: center; gap: 12px"><!--CAR:x.car:84--><span><b><a class="lk" href="{{x.tl}}">{{x.team}}</a></b><span class="sub">{{x.chassis}}</span></span></span></td>
 <td>{{x.eng}}</td>
 <td style="text-align: right"><span class="mono">{{x.val}}</span></td>
 </tr>
@@ -123,11 +123,11 @@
 <sc-for list="{{list}}" as="x">
 <tr>
 <td><a class="go mono" href="Race.dc.html" onClick="{{x.go}}">{{x.y}}</a><span class="sub">{{x.gp}}</span><span class="sub" style="color: #ffb3b5">{{x.lay}}</span></td>
-<td><span style="display: flex; align-items: center; gap: 14px"><!--CAR:x.win.car:96--><span style="min-width: 0"><a class="go" href="Driver.dc.html" onClick="{{x.win.go}}">{{x.win.name}}</a><span class="sub">{{x.win.sub}}</span></span></span></td>
+<td><span style="display: flex; align-items: center; gap: 14px"><!--CAR:x.win.car:96--><span style="min-width: 0"><sc-for list="{{x.win.who}}" as="n">{{n.sep}}<a class="go" href="{{n.href}}">{{n.n}}</a></sc-for><span class="sub"><a class="lk" href="{{x.win.tl}}">{{x.win.team}}</a> {{x.win.chassis}}</span></span></span></td>
 <td><b>{{x.win.eng}}</b><span class="sub">{{x.win.detail}}</span></td>
-<td><a class="go" href="Driver.dc.html" onClick="{{x.pole.go}}">{{x.pole.name}}</a><span class="sub">{{x.pole.sub}}</span><span class="sub">{{x.pole.eng}}</span></td>
+<td><sc-for list="{{x.pole.who}}" as="n">{{n.sep}}<a class="go" href="{{n.href}}">{{n.n}}</a></sc-for><span class="sub"><a class="lk" href="{{x.pole.tl}}">{{x.pole.team}}</a> {{x.pole.chassis}}</span><span class="sub">{{x.pole.eng}}</span></td>
 <td style="text-align: right"><span class="mono">{{x.pt}}</span></td>
-<td><a class="go" href="Driver.dc.html" onClick="{{x.fl.go}}">{{x.fl.name}}</a><span class="sub">{{x.fl.sub}}</span><span class="sub">{{x.fl.eng}}</span></td>
+<td>{{x.fl.tied}}<sc-for list="{{x.fl.who}}" as="n">{{n.sep}}<a class="go" href="{{n.href}}">{{n.n}}</a></sc-for><span class="sub"><sc-for list="{{x.fl.rest}}" as="n">{{n.sep}}<a class="lk" href="{{n.href}}">{{n.n}}</a></sc-for><a class="lk" href="{{x.fl.tl}}">{{x.fl.team}}</a> {{x.fl.chassis}}</span><span class="sub">{{x.fl.eng}}</span></td>
 <td style="text-align: right"><span class="mono">{{x.ft}}</span></td>
 </tr>
 </sc-for>
@@ -189,9 +189,10 @@ class Component extends Screen {
     const same = {};
     R.forEach(o => o.r.res.forEach(w => { const l = D[w[0]].l; (same[l] = same[l] || new Set()).add(w[0]); }));
     const sur = (i) => (same[D[i].l].size > 1 ? D[i].f[0] + '. ' : '') + D[i].l;
+    const who = (ws) => links(ws, w => ws.length > 1 ? sur(w[0]) : D[w[0]].n, w => driverUrl(D[w[0]]), ws.length > 2 ? ', ' : ' & ');
     const person = (o, w) => {
       const k = d.cars[w[8]] || ['', '–', ''];
-      return { o, w, id: w[0], name: D[w[0]].n, team: T[w[1]].n, chassis: k[0], eng: k[1], detail: k[2], sub: T[w[1]].n + (k[0] ? ' ' + k[0] : ''), car: carArt(d, w[1], o.r.y), go: () => handOff('driver', D[w[0]].id) };
+      return { o, w, id: w[0], name: D[w[0]].n, team: T[w[1]].n, chassis: k[0], eng: k[1], detail: k[2], car: carArt(d, w[1], o.r.y), dl: driverUrl(D[w[0]]), tl: teamUrl(T[w[1]]), who: who([w]) };
     };
     // everyone who counts for a stat in one race (shared wins and tied laps give more than one)
     const uniq = (rows) => rows.filter((w, i) => rows.findIndex(z => z[0] === w[0]) === i);
@@ -253,7 +254,7 @@ class Component extends Screen {
     if (open) {
       const rec = open.g === 'recF' || open.g === 'recP';
       const kind = open.g === 'recF' ? 'fl' : open.g === 'recP' ? 'pp' : KIND[open.g];
-      let pairs, title, note;
+      let pairs, title, note, page = '';
       if (rec) {
         pairs = (open.g === 'recF' ? recF : recP).slice(0, 10).map(o => [o, GET[kind](o)[0]]);
         title = open.g === 'recF' ? 'Quickest race laps' : 'Quickest pole laps';
@@ -262,11 +263,12 @@ class Component extends Screen {
         const groups = G[open.g], who = open.key == null ? groups.filter(z => z.n === groups[0].n) : groups.filter(z => z.key === open.key);
         pairs = who.reduce((a, z) => a.concat(z.rows.slice().reverse()), []);
         title = who.length === 1 ? nameOf(open.g, who[0].key) + ' · ' + many(who[0].n, WORD[open.g]) : who.length + ' tied on ' + many(who[0].n, WORD[open.g]);
+        if (who.length === 1 && open.g !== 'eng') page = open.g === 'team' ? teamUrl(T[who[0].key]) : driverUrl(D[who[0].key]);
         note = 'At ' + c.nick + ', newest first. Pick a race for its full result.';
       }
-      drill = { title, note, col: COL[kind], rows: pairs.map(([o, w]) => {
+      drill = { title, note, page, pageLabel: open.g === 'team' ? 'Team page' : 'Driver page', col: COL[kind], rows: pairs.map(([o, w]) => {
         const x = person(o, w);
-        return { y: o.r.y, gp: o.r.gpShort, go: () => handOff('race', o.i), goDriver: x.go, name: x.name, team: x.team, chassis: x.chassis, eng: x.eng, car: x.car, val: VAL[kind](o, w) };
+        return { y: o.r.y, gp: o.r.gpShort, go: () => handOff('race', o.i), dl: x.dl, tl: x.tl, name: x.name, team: x.team, chassis: x.chassis, eng: x.eng, car: x.car, val: VAL[kind](o, w) };
       }) };
     }
     const board = (g, k) => ({ k, rows: G[g].slice(0, 6).map(z => {
@@ -311,15 +313,15 @@ class Component extends Screen {
     const xl = Q.map((o, i) => ({ t: o.r.y, left: X(i) / 10 + '%', i })).filter(k => k.i % every === 0);
 
     // --- year by year ---
-    const none = { name: '–', sub: '', eng: '', go: () => {} };
+    const none = { who: [{ sep: '', n: '–', href: '' }], team: '', tl: '', chassis: '', eng: '' };
     const rows = R.map((o, i) => {
       const wins = GET.w(o), pole = GET.pp(o)[0], f = GET.fl(o);
       const win = person(o, wins[0]);
-      if (wins.length > 1) win.name = wins.map(w => sur(w[0])).join(' & ');
+      win.who = who(wins);
       const po = pole ? person(o, pole) : none;
       let fl = f.length ? person(o, f[0]) : none;
-      if (f.length === 2) fl = Object.assign(fl, { name: f.map(w => sur(w[0])).join(' & ') });
-      if (f.length > 2) fl = Object.assign(fl, { name: f.length + ' drivers tied', sub: f.map(w => sur(w[0])).join(', '), eng: '' });
+      if (f.length === 2) fl.who = who(f);
+      if (f.length > 2) fl = Object.assign({}, none, { tied: f.length + ' drivers tied', who: [], rest: who(f) });
       return { y: o.r.y, gp: o.r.gpShort, go: () => handOff('race', o.i), win, pole: po, fl, pt: o.r.qtime || '–', ft: f.length && o.r.fl ? o.r.fl[1] : '–',
         lay: i && o.r.lay !== R[i - 1].r.lay ? 'New layout, ' + o.r.len + ' km' : '' };
     });

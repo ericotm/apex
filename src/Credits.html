@@ -14,7 +14,7 @@
 <tbody>
 <sc-for list="{{rows}}" as="x">
 <tr>
-<td><span style="display: flex; align-items: center; gap: 12px"><!--HEAD:x.f:x.col:40--><b>{{x.name}}</b></span></td>
+<td><span style="display: flex; align-items: center; gap: 12px"><!--HEAD:x.f:x.col:40--><b><a class="lk" href="{{x.dl}}">{{x.name}}</a></b></span></td>
 <td>{{x.by}}</td>
 <td><sc-if value="{{x.hasLic}}"><a class="go" href="{{x.licUrl}}" target="_blank" rel="noopener">{{x.lic}}</a></sc-if><sc-if value="{{x.noLic}}">{{x.lic}}</sc-if></td>
 <td><a class="go" href="{{x.src}}" target="_blank" rel="noopener">Open on Commons</a></td>
@@ -41,7 +41,7 @@ class Component extends Screen {
     const rows = d.drivers.filter(x => F.ids[x.id]).sort((a, b) => plain(a.l) < plain(b.l) ? -1 : 1).map(x => {
       const e = F.ids[x.id];
       const lu = /^https?:/.test(e[6]) ? e[6] : '';
-      return { f: face(F, x.id), col: '#2a2a31', name: x.n, by: e[4] || 'Unknown (see original)', lic: e[5], licUrl: lu, hasLic: !!lu, noLic: !lu, src: e[7] };
+      return { dl: driverUrl(x), f: face(F, x.id), col: '#2a2a31', name: x.n, by: e[4] || 'Unknown (see original)', lic: e[5], licUrl: lu, hasLic: !!lu, noLic: !lu, src: e[7] };
     });
     return Object.assign(base, { rows, count: rows.length, source: d.source, logos: LOGO_CREDIT || 'none used yet' });
   }

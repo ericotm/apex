@@ -34,7 +34,7 @@ button{cursor:pointer}
 .bar i{display:block;height:100%;border-radius:3px}
 .foot{color:#a0a0aa;font-size:13px;padding:8px 0 40px}
 .skel{height:420px;display:flex;align-items:center;justify-content:center;color:#a0a0aa}
-.racecard{display:flex;flex-direction:column;gap:10px;padding:16px;min-height:44px;color:#fcfcfc}
+.racecard{position:relative;display:flex;flex-direction:column;gap:10px;padding:16px;min-height:44px;color:#fcfcfc}
 .racecard:hover{border-color:rgba(255,255,255,.3);color:#fcfcfc}
 .stat{padding:18px 16px 14px;min-width:0;text-align:left;display:block;transition:border-color .15s}
 .stat:not(:disabled):hover{border-color:rgba(255,255,255,.4)}
@@ -49,6 +49,15 @@ button{cursor:pointer}
 .sub{display:block;color:#a6a6b0;font-size:13px}
 .go{font-weight:700;text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
 
+/* links on driver and team names; without an address they are plain text */
+.lk,.nm{color:inherit}.lk:hover,.nm:hover{color:inherit}
+.lk[href]{text-decoration:underline;text-decoration-color:rgba(150,150,162,.5);text-decoration-thickness:1px;text-underline-offset:3px}
+.lk[href]:hover,.nm[href]:hover{text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:2px;text-underline-offset:3px}
+.champ .lk,.podcard .lk,.rec .lk,.duel .side .lk,.hero .lk{text-decoration-color:rgba(0,0,0,.45)}
+.pic{color:inherit}
+.thru{pointer-events:none}.thru a{pointer-events:auto}
+.cover{position:absolute;inset:0;border-radius:12px}.up{position:relative;z-index:1}
+
 /* ---- app ---- */
 html{background:#020202;color-scheme:dark;-webkit-text-size-adjust:100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -62,6 +71,8 @@ html{background:#020202;color-scheme:dark;-webkit-text-size-adjust:100%}
 .g-dr{grid-template-columns:44px minmax(0,1fr) 160px 52px 70px}
 .g-rc{grid-template-columns:44px minmax(0,1fr) 52px 56px 52px 130px 44px 56px}
 .g-se{grid-template-columns:70px minmax(0,1fr) 60px 70px 60px 60px 60px 60px}
+.g-td{grid-template-columns:minmax(0,1fr) 190px 64px 64px 76px 80px}
+.g-ts{grid-template-columns:70px minmax(0,1fr) 60px 70px 60px 72px 60px}
 .g-re{grid-template-columns:52px minmax(0,1.1fr) minmax(0,1.4fr) 80px 150px}
 button,a,select{touch-action:manipulation}
 @media (prefers-reduced-motion:no-preference){#view .stat,#view .btn{transition:border-color .15s,background-color .15s}}
@@ -90,6 +101,10 @@ button,a,select{touch-action:manipulation}
 .g-dr{grid-template-columns:28px minmax(0,1fr) 38px 50px}
 .g-rc{grid-template-columns:30px minmax(0,1fr) 88px 30px}
 .g-se{grid-template-columns:40px minmax(0,1fr) 40px 50px 36px}
+.g-td{grid-template-columns:minmax(0,1fr) 52px 44px}
+.g-ts{grid-template-columns:40px minmax(0,1fr) 40px 54px 36px}
+.row .lk{padding:6px 0}
+.thero{padding:20px 16px!important}.thero .name{font-size:52px!important;overflow-wrap:anywhere}.thero .name.long{font-size:36px!important}.thero>*{flex:1 1 100%!important}.thero .garage{padding:16px!important}.thero .carart{width:100%!important;max-width:300px;height:auto!important}
 .g-re{grid-template-columns:34px minmax(0,1fr) 64px}
 .gap{font-size:12px;white-space:normal;overflow-wrap:break-word}
 .g-rc [style*="text-overflow"]{white-space:normal!important}
@@ -135,6 +150,8 @@ button,a,select{touch-action:manipulation}
 .cmp>:nth-child(2),.cmp>:nth-child(4){grid-row:2;grid-column:span 3}
 .years>:nth-child(even){display:none}
 .stat.tall{min-height:0!important}
+
+@media (max-width:400px){.champ>div:nth-last-child(2) .h+.h{font-size:28px!important}.links a{font-size:9.5px;letter-spacing:0}}
 
 /* wide tables become one block per line */
 .t{min-width:0!important}

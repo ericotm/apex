@@ -24,10 +24,10 @@
 <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: end">
 <sc-for list="{{top3}}" as="t">
 <div class="card stripes rec" style="padding: 24px; min-height: {{t.h}}; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; background-color: {{t.col}}; border: 0; color: #0a0a0a; position: relative; overflow: hidden">
-<!--FACEIF:t.f:position: absolute; right: 0; bottom: 0; height: 184px-->
+<a class="pic" href="{{t.url}}" tabindex="-1" aria-hidden="true"><!--FACEIF:t.f:position: absolute; right: 0; bottom: 0; height: 184px--></a>
 <div style="position: absolute; right: 12px; top: -18px; font-family: 'Exo 2', sans-serif; font-weight: 900; font-style: italic; font-size: 150px; line-height: 1; color: rgba(0,0,0,.16)" aria-hidden="true">{{t.rank}}</div>
-<div style="position: relative"><div class="h" style="font-size: 16px">{{t.first}}</div><div class="h" style="font-size: 40px">{{t.last}}</div><div style="font-weight: 700; margin-top: 6px">{{t.sub}}</div></div>
-<div style="position: relative"><div class="h num" style="font-size: 72px">{{t.v}}</div><div class="eyebrow" style="color: #111; font-weight: 500">{{metricLabel}} · {{t.rate}}</div></div>
+<div class="thru" style="position: relative"><div class="h" style="font-size: 16px">{{t.first}}</div><div class="h" style="font-size: 40px"><a class="nm" href="{{t.url}}">{{t.last}}</a></div><div style="font-weight: 700; margin-top: 6px"><a class="lk" href="{{t.tl}}">{{t.team1}}</a>{{t.span}}</div></div>
+<div class="thru" style="position: relative"><div class="h num" style="font-size: 72px">{{t.v}}</div><div class="eyebrow" style="color: #111; font-weight: 500">{{metricLabel}} · {{t.rate}}</div></div>
 </div>
 </sc-for>
 </section>
@@ -39,7 +39,7 @@
 <sc-for list="{{list}}" as="x">
 <div class="row g-re">
 <span class="h" style="font-size: 20px">{{x.rank}}</span>
-<span style="display: flex; align-items: center; gap: 12px; min-width: 0"><!--HEADIF:x.f:x.col:40--><span style="min-width: 0"><span style="font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{x.name}}</span><span style="color: #a6a6b0; font-size: 13px">{{x.sub}}</span><span class="narrow">{{x.rate}}</span></span></span>
+<span style="display: flex; align-items: center; gap: 12px; min-width: 0"><a class="pic" href="{{x.url}}" tabindex="-1" aria-hidden="true"><!--HEADIF:x.f:x.col:40--></a><span style="min-width: 0"><span style="font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><a class="lk" href="{{x.url}}">{{x.name}}</a></span><span style="color: #a6a6b0; font-size: 13px"><a class="lk" href="{{x.tl}}">{{x.team1}}</a>{{x.span}}</span><span class="narrow">{{x.rate}}</span></span></span>
 <span class="bar wide" style="height: 12px"><i class="stripes" style="width: {{x.w}}; background-color: {{x.col}}"></i></span>
 <span class="mono r" style="font-weight: 500; font-size: 17px">{{x.v}}</span>
 <span class="mono r wide" style="color: #c4c4cc; white-space: nowrap">{{x.rate}}</span>
@@ -124,7 +124,7 @@ class Component extends Screen {
       const span = a.y0 === a.y1 ? String(a.y0) : a.y0 + '–' + a.y1;
       return {
         f: who === 'd' ? face(st.F, D[k].id) : null, team: who !== 'd', rank, name, first: who === 'd' ? D[k].f : (T[k].nat[1] || ''), last: who === 'd' ? D[k].l : T[k].n,
-        sub: (who === 'd' ? T[mainTeam].n + ' · ' : '') + span, col,
+        url: who === 'd' ? driverUrl(D[k]) : teamUrl(T[k]), team1: who === 'd' ? T[mainTeam].n : '', tl: who === 'd' ? teamUrl(T[mainTeam]) : '', span: (who === 'd' ? ' · ' : '') + span, col,
         v: metric === 'pts' ? fpts(v) : v, w: Math.max(1.5, v / max * 100) + '%', rate: rateOf(a),
       };
     });
@@ -134,7 +134,7 @@ class Component extends Screen {
       eraLabel: era === 'all' ? 'all time, 1950–' + newest : 'the ' + era + 's',
       whoLabel: who === 'd' ? 'Driver' : 'Team',
       rateLabel: metric === 'st' ? 'Share' : metric === 't' ? 'Seasons' : 'Rate',
-      note: metric === 'pts' ? 'Points are not comparable across eras: a win was worth 8 points in 1950 and 25 today, and sprint points are not counted here.' : metric === 't' && who === 't' ? 'The constructors’ title started in 1958.' : 'Counted from every world championship race result in the chosen era.',
+      note: metric === 'pts' ? 'Points are not comparable across eras: a win was worth 8 points in 1950 and 25 today, and sprint points are not counted here.' : metric === 't' && who === 't' ? 'The constructors’ title started in 1958.' : metric === 'p' && who === 't' ? 'Counts races with at least one of the team’s cars on the podium.' : 'Counted from every world championship race result in the chosen era.',
       source: d.source,
       pickEra: (e) => this.setState({ era: e.target.value }),
     });

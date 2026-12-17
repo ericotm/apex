@@ -23,12 +23,12 @@
 </div>
 </div>
 <sc-if value="{{started}}"><div class="stripes champ" style="flex: 0 1 580px; min-height: 320px; box-sizing: border-box; border-radius: 12px; padding: 28px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; background-color: {{champ.col}}">
-<!--FACE:champ.f:position: absolute; right: 8px; bottom: 0; height: 310px-->
-<div style="position: relative">
+<a class="pic" href="{{champ.dl}}" tabindex="-1" aria-hidden="true"><!--FACE:champ.f:position: absolute; right: 8px; bottom: 0; height: 310px--></a>
+<div class="thru" style="position: relative">
 <div class="eyebrow" style="color: #111; font-weight: 500">{{champLabel}}</div>
-<div class="h" style="font-size: 26px; margin-top: 14px; color: #0a0a0a">{{champ.first}}</div>
-<div class="h" style="font-size: {{champ.fs}}; color: #0a0a0a">{{champ.last}}</div>
-<div style="margin-top: 8px; font-weight: 700; color: #111; font-size: 17px">{{champ.team}} · {{champ.nat}}</div>
+<div class="h" style="font-size: 26px; margin-top: 14px; color: #0a0a0a"><a class="nm" href="{{champ.dl}}">{{champ.first}}</a></div>
+<div class="h" style="font-size: {{champ.fs}}; color: #0a0a0a"><a class="nm" href="{{champ.dl}}">{{champ.last}}</a></div>
+<div style="margin-top: 8px; font-weight: 700; color: #111; font-size: 17px"><a class="lk" href="{{champ.tl}}">{{champ.team}}</a> · {{champ.nat}}</div>
 </div>
 <div style="display: flex; gap: 28px; position: relative">
 <div><div class="h" style="font-size: 44px; color: #0a0a0a">{{champ.pts}}</div><div class="eyebrow" style="color: #111">Points</div></div>
@@ -49,9 +49,9 @@
 <div class="pod3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; align-items: end; max-width: 560px">
 <sc-for list="{{podium}}" as="p">
 <div style="min-width: 0">
-<div style="display: flex; justify-content: center"><!--FACE:p.f:height: 190px--></div>
+<a class="pic" href="{{p.dl}}" tabindex="-1" aria-hidden="true" style="display: flex; justify-content: center"><!--FACE:p.f:height: 190px--></a>
 <div class="stripes" style="height: {{p.h}}; background-color: {{p.col}}; border-radius: 4px 4px 0 0; padding: 10px 12px; box-sizing: border-box"><span class="h" style="font-size: 52px; color: rgba(0,0,0,.8)">{{p.pos}}</span></div>
-<div style="background: #16161a; border-radius: 0 0 4px 4px; padding: 10px 12px"><span class="h" style="font-size: 18px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.last}}</span><span style="color: #c4c4cc; font-size: 13px; display: block; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.team}}</span><span class="mono" style="color: #c4c4cc; font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.gap}}</span></div>
+<div style="background: #16161a; border-radius: 0 0 4px 4px; padding: 10px 12px"><span class="h" style="font-size: 18px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><a class="nm" href="{{p.dl}}">{{p.last}}</a></span><span style="color: #c4c4cc; font-size: 13px; display: block; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><a class="lk" href="{{p.tl}}">{{p.team}}</a></span><span class="mono" style="color: #c4c4cc; font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.gap}}</span></div>
 </div>
 </sc-for>
 </div>
@@ -75,7 +75,7 @@
 <sc-for list="{{drivers}}" as="x">
 <div class="row g-dr">
 <span class="h" style="font-size: 22px">{{x.pos}}</span>
-<span style="display: flex; align-items: center; gap: 12px; min-width: 0"><!--HEAD:x.f:x.col:40--><span style="min-width: 0"><span style="font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{x.name}}</span><span style="color: #a6a6b0; font-size: 13px">{{x.team}}</span></span></span>
+<span style="display: flex; align-items: center; gap: 12px; min-width: 0"><a class="pic" href="{{x.dl}}" tabindex="-1" aria-hidden="true"><!--HEAD:x.f:x.col:40--></a><span style="min-width: 0"><span style="font-weight: 700; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><a class="lk" href="{{x.dl}}">{{x.name}}</a></span><span style="color: #a6a6b0; font-size: 13px"><a class="lk" href="{{x.tl}}">{{x.team}}</a></span></span></span>
 <span class="bar wide"><i style="width: {{x.w}}; background: {{x.col}}"></i></span>
 <span class="mono r">{{x.wins}}</span>
 <span class="mono r" style="font-weight: 500">{{x.pts}}</span>
@@ -92,7 +92,7 @@
 <sc-for list="{{teams}}" as="t">
 <div style="display: grid; grid-template-columns: 28px minmax(0, 1fr) 64px; gap: 10px; align-items: center">
 <span class="h" style="font-size: 20px">{{t.pos}}</span>
-<span style="min-width: 0"><span style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px"><span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{t.name}}</span><!--LOGO:t.lg--></span><span class="bar" style="display: block; margin-top: 6px; height: 10px; border-radius: 3px"><i class="stripes" style="width: {{t.w}}; background-color: {{t.col}}"></i></span></span>
+<span style="min-width: 0"><span style="display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 24px"><span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><a class="lk" href="{{t.tl}}">{{t.name}}</a></span><!--LOGO:t.lg--></span><span class="bar" style="display: block; margin-top: 6px; height: 10px; border-radius: 3px"><i class="stripes" style="width: {{t.w}}; background-color: {{t.col}}"></i></span></span>
 <span class="mono r">{{t.pts}}</span>
 </div>
 </sc-for>
@@ -104,7 +104,7 @@
 <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px">
 <div><h2 class="h" style="font-size: 26px">Title fight</h2><div class="eyebrow" style="margin-top: 6px">Championship points after each round · top 5</div></div>
 <div style="display: flex; gap: 18px; flex-wrap: wrap">
-<sc-for list="{{series}}" as="s"><span style="display: flex; align-items: center; gap: 8px; font-weight: 700"><span style="width: 22px; height: 4px; border-radius: 2px; background: {{s.c}}; opacity: {{s.op}}"></span>{{s.name}} <span class="mono" style="color: #a6a6b0; font-weight: 400">{{s.pts}}</span></span></sc-for>
+<sc-for list="{{series}}" as="s"><span style="display: flex; align-items: center; gap: 8px; font-weight: 700"><span style="width: 22px; height: 4px; border-radius: 2px; background: {{s.c}}; opacity: {{s.op}}"></span><a class="lk" href="{{s.dl}}">{{s.name}}</a> <span class="mono" style="color: #a6a6b0; font-weight: 400">{{s.pts}}</span></span></sc-for>
 </div>
 </div>
 <div class="axis-in" style="position: relative; margin-top: 18px">
@@ -133,17 +133,17 @@
 </div>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px">
 <sc-for list="{{calendar}}" as="c">
-<a class="card racecard" href="Race.dc.html" onClick="{{c.go}}" style="opacity: {{c.op}}">
+<div class="card racecard" style="opacity: {{c.op}}"><a class="cover" href="Race.dc.html" onClick="{{c.go}}" aria-label="{{c.name}}, full result"></a>
 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 8px">
 <div><div class="eyebrow">{{c.rnd}} · {{c.date}}</div><div style="font-weight: 700; font-size: 18px; margin-top: 4px">{{c.name}}</div></div>
 <svg viewBox="0 0 500 500" style="width: 64px; height: 64px; flex: none" aria-hidden="true"><path d="{{c.map}}" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round"></path></svg>
 </div>
 <div style="display: flex; align-items: center; gap: 10px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 10px">
 <span style="width: 4px; height: 22px; border-radius: 2px; background: {{c.winCol}}"></span>
-<span class="h" style="font-size: 20px">{{c.win}}</span>
-<span style="color: #a6a6b0; font-size: 13px">{{c.winNote}}</span>
+<span class="h" style="font-size: 20px"><a class="lk up" href="{{c.dl}}">{{c.win}}</a></span>
+<span style="color: #a6a6b0; font-size: 13px"><a class="lk up" href="{{c.tl}}">{{c.winNote}}</a></span>
 </div>
-</a>
+</div>
 </sc-for>
 </div>
 </section>
@@ -186,7 +186,7 @@ class Component extends Screen {
         go: () => handOff('race', d.races.indexOf(r)),
         rnd: 'R' + String(r.r).padStart(2, '0'), date: fdate(r.date), name: r.gpShort, map: m[r.lay] || '',
         win: w ? this.ab(w[0]) : 'TBC', winCol: w ? T[w[1]].col : 'rgba(255,255,255,.2)',
-        winNote: w ? T[w[1]].n : 'Upcoming', op: w ? 1 : 0.55,
+        winNote: w ? T[w[1]].n : 'Upcoming', dl: w ? driverUrl(D[w[0]]) : '', tl: w ? teamUrl(T[w[1]]) : '', op: w ? 1 : 0.55,
       };
     });
     const summary = races.length + ' races · ' + done.length + ' run' + (nextRace ? ' · next: ' + nextRace.gpShort + ', ' + fdate(nextRace.date) : ' · season complete');
@@ -203,7 +203,7 @@ class Component extends Screen {
     const lead = S.ds[0];
     const tcol = (ti) => ti == null ? '#8E99A6' : T[ti].col;
     const drivers = S.ds.map(x => ({
-      f: face(F, D[x[0]].id), pos: x[1], name: D[x[0]].n, team: x[4] == null ? '' : T[x[4]].n, col: tcol(x[4]),
+      dl: driverUrl(D[x[0]]), tl: x[4] == null ? '' : teamUrl(T[x[4]]), f: face(F, D[x[0]].id), pos: x[1], name: D[x[0]].n, team: x[4] == null ? '' : T[x[4]].n, col: tcol(x[4]),
       pts: fpts(x[2]), wins: wins[x[0]] || 0, w: Math.max(1.5, (x[2] / (lead[2] || 1)) * 100) + '%',
     }));
     // constructors: official table from 1958, else sum of race points per team
@@ -214,19 +214,19 @@ class Component extends Screen {
       cs = Object.keys(sum).map(Number).sort((a, b) => sum[b] - sum[a]).map((t, i) => [t, String(i + 1), sum[t], 0]);
     }
     const cmax = cs.length ? cs[0][2] || 1 : 1;
-    const teams = cs.slice(0, 12).map(x => ({ lg: logo(F, T[x[0]].n, year), pos: x[1], name: T[x[0]].n, col: T[x[0]].col, pts: fpts(x[2]), w: Math.max(1.5, x[2] / cmax * 100) + '%' }));
+    const teams = cs.slice(0, 12).map(x => ({ tl: teamUrl(T[x[0]]), lg: logo(F, T[x[0]].n, year), pos: x[1], name: T[x[0]].n, col: T[x[0]].col, pts: fpts(x[2]), w: Math.max(1.5, x[2] / cmax * 100) + '%' }));
     const won = S.ds.find(x => x[3] === 1);
     const cx = won || lead;
     const cd = D[cx[0]];
     const second = S.ds.find(x => x !== cx);
     const champ = {
-      f: face(F, cd.id), first: cd.f, last: cd.l, fs: cd.l.length > 11 ? '34px' : '46px', team: cx[4] == null ? '' : T[cx[4]].n, nat: cd.nat[1], col: tcol(cx[4]),
+      dl: driverUrl(cd), tl: cx[4] == null ? '' : teamUrl(T[cx[4]]), f: face(F, cd.id), first: cd.f, last: cd.l, fs: cd.l.length > 11 ? '34px' : '46px', team: cx[4] == null ? '' : T[cx[4]].n, nat: cd.nat[1], col: tcol(cx[4]),
       pts: fpts(cx[2]), wins: wins[cx[0]] || 0, margin: second ? '+' + fpts(cx[2] - second[2]) : '–',
     };
     const champLabel = won ? 'World champion' : 'Championship leader';
     const last = done[done.length - 1];
     const lc = d.circuits[last.c];
-    const podium = last.res.slice(0, 3).map(x => ({ pos: x[2], f: face(F, D[x[0]].id), last: D[x[0]].l, team: T[x[1]].n, col: T[x[1]].col, gap: x[5] }));
+    const podium = last.res.slice(0, 3).map(x => ({ dl: driverUrl(D[x[0]]), tl: teamUrl(T[x[1]]), pos: x[2], f: face(F, D[x[0]].id), last: D[x[0]].l, team: T[x[1]].n, col: T[x[1]].col, gap: x[5] }));
     const order = podium.length === 3 ? [podium[1], podium[0], podium[2]] : podium;
     order.forEach(p => { p.h = p.pos === '1' ? '150px' : p.pos === '2' ? '112px' : '80px'; });
     const lastV = {
@@ -245,7 +245,7 @@ class Component extends Screen {
       const path = pts.map((v, i) => (i ? 'L' : 'M') + (40 + (n > 1 ? i / (n - 1) : 0) * 940).toFixed(1) + ' ' + (270 - v / pmax * 250).toFixed(1)).join(' ');
       const dash = usedTeam[x[4]] ? '9 7' : '';
       usedTeam[x[4]] = 1;
-      return { d: path, c: tcol(x[4]), dash, op: dash ? 0.6 : 1, name: this.ab(x[0]), pts: fpts(x[2]) };
+      return { dl: driverUrl(D[x[0]]), d: path, c: tcol(x[4]), dash, op: dash ? 0.6 : 1, name: this.ab(x[0]), pts: fpts(x[2]) };
     });
     const slot = (i) => series[i] || { d: '', c: 'transparent', dash: '' };
     return Object.assign(base, {

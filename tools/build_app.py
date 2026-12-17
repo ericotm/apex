@@ -29,7 +29,7 @@ LOGO_FILES = [  # team, first season, last season, file
     ('Red Bull', 2005, 2012, 'redbull'),
 ]
 SCREENS = [  # address, source file, page title
-    ('season', 'Main', 'Season'), ('race', 'Race', 'Race'), ('tracks', 'Tracks', 'Tracks'), ('drivers', 'Driver', 'Drivers'),
+    ('season', 'Main', 'Season'), ('race', 'Race', 'Race'), ('tracks', 'Tracks', 'Tracks'), ('drivers', 'Driver', 'Drivers'), ('teams', 'Team', 'Teams'),
     ('records', 'Records', 'Records'), ('compare', 'Compare', 'Compare'), ('credits', 'Credits', 'Photo credits'),
 ]
 LINKS = {f'{f}.dc.html': f'#/{a}' for a, f, _ in SCREENS}

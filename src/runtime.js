@@ -11,6 +11,7 @@ function setProp(el, k, v, old) {
     el._on[ev] = v;
   } else if (k === 'value') { if (el.value !== $t(v)) el.value = $t(v); if (el.tagName === 'OPTION') el.setAttribute('value', $t(v));
   } else if (k === 'disabled') { el.disabled = !!v;
+  } else if (k === 'href' && !v) { el.removeAttribute(k);   // nowhere to go: plain text
   } else if (v !== old) el.setAttribute(k, v);
 }
 function make(v, svg) {
